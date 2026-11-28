@@ -12,8 +12,9 @@ permissions: {}
 
 jobs:
   test-action-distributions:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/test-action-distributions.yml@af0bdd6313bd49aaf4a8a7f0de005fb0db856b03 # 4.3.3
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/test-action-distributions.yml@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
     permissions:
+      actions: read
       contents: read
 
   test-action-release-verify:
@@ -24,7 +25,7 @@ jobs:
 
   lint:
     name: linter
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@af0bdd6313bd49aaf4a8a7f0de005fb0db856b03 # 4.3.3
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -33,31 +34,33 @@ jobs:
       pull-requests: write
       security-events: write
       statuses: write
-    with:
-      comment: false
 
   test-action-check-url-lighthouse:
     needs: lint
     uses: $/.github/workflows/__test-action-check-url-lighthouse.yml
     permissions:
+      actions: read
       contents: read
 
   test-action-check-url-ping:
     needs: lint
     uses: $/.github/workflows/__test-action-check-url-ping.yml
     permissions:
+      actions: read
       contents: read
 
   test-action-deploy-argocd-manifest-files:
     needs: lint
     uses: $/.github/workflows/__test-action-deploy-argocd-manifest-files.yml
     permissions:
+      actions: read
       contents: read
 
   test-action-deploy-jekyll-jampack:
     needs: lint
     uses: $/.github/workflows/__test-action-deploy-jekyll-jampack.yml
     permissions:
+      actions: read
       contents: read
       id-token: write
       packages: read
@@ -70,6 +73,7 @@ jobs:
     secrets:
       CI_BOT_APP_PRIVATE_KEY: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }}
     permissions:
+      actions: read
       contents: read
       deployments: write
       pull-requests: read
@@ -78,6 +82,7 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-action-release-get-configuration.yml
     permissions:
+      actions: read
       contents: read
       id-token: write
       packages: read
@@ -88,6 +93,7 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-action-release-create.yml
     permissions:
+      actions: read
       contents: write
       pull-requests: read
 
@@ -95,6 +101,7 @@ jobs:
     needs: [lint, test-action-release-create]
     uses: $/.github/workflows/__test-action-release-delete.yml
     permissions:
+      actions: read
       contents: write
       pull-requests: read
 
@@ -102,6 +109,7 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-action-release-prepare-and-plan.yml
     permissions:
+      actions: read
       contents: write
       id-token: write
       packages: read
@@ -112,6 +120,7 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-action-release-summarize-changelog.yml
     permissions:
+      actions: read
       contents: read
       id-token: write
       packages: read
@@ -119,16 +128,54 @@ jobs:
       security-events: write
 
   reports:
+    if: always()
     needs:
+      - test-action-distributions
+      - test-action-release-verify
       - lint
+      - test-action-check-url-lighthouse
+      - test-action-check-url-ping
+      - test-action-deploy-argocd-manifest-files
       - test-action-deploy-jekyll-jampack
+      - test-action-deployment
       - test-action-release-get-configuration
+      - test-action-release-create
+      - test-action-release-delete
       - test-action-release-prepare-and-plan
       - test-action-release-summarize-changelog
-    if: always()
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@af0bdd6313bd49aaf4a8a7f0de005fb0db856b03 # 4.3.3
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
     permissions:
+      actions: read
       contents: read
       pull-requests: write
+      code-quality: write
+      id-token: write
+      security-events: write
     with:
       job-results: ${{ toJSON(needs) }}
+
+  complete:
+    name: CI complete
+    if: always()
+    needs:
+      - test-action-distributions
+      - test-action-release-verify
+      - lint
+      - test-action-check-url-lighthouse
+      - test-action-check-url-ping
+      - test-action-deploy-argocd-manifest-files
+      - test-action-deploy-jekyll-jampack
+      - test-action-deployment
+      - test-action-release-get-configuration
+      - test-action-release-create
+      - test-action-release-delete
+      - test-action-release-prepare-and-plan
+      - test-action-release-summarize-changelog
+      - reports
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+        with:
+          job-results: ${{ toJSON(needs) }}

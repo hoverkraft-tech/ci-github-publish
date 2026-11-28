@@ -11,8 +11,9 @@ jobs:
     strategy:
       matrix:
         action: [jekyll, jampack]
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@191d7230d57982bfc11d57f68b005f386a6d7fbf # 3.1.1
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@64899fdf0e6164bf96c679ed574b5c9cd13f2a99 # PR #624 (unreleased)
     permissions:
+      actions: read
       contents: read
       id-token: write
       packages: read
@@ -23,12 +24,13 @@ jobs:
       build: ""
       lint: ""
       code-ql: '{"languages":"typescript","config-file":".github/codeql/config.yml"}'
-      test: '{"comment":false,"report-group":"test-action-deploy-jekyll-jampack"}'
+      test: ${{ format('{{"test-results":"junit.xml","test-coverage":"lcov.info","coverage":{0}}}', toJSON(matrix.action != 'jampack')) }}
 
   tests:
     name: Tests for "deploy/jekyll" and "deploy/jampack" actions
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
     outputs:
       build-path: ${{ steps.deploy-jekyll.outputs.build-path }}

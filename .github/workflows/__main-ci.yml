@@ -21,6 +21,7 @@ jobs:
   ci:
     uses: $/.github/workflows/__shared-ci.yml
     permissions:
+      code-quality: write
       actions: read
       contents: write
       deployments: write

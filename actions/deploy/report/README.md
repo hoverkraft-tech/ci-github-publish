@@ -65,7 +65,7 @@ permissions:
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/deploy/report@bf24f894f60a3def62a8750f3964d05acb052c11 # 3.1.2
+- uses: hoverkraft-tech/ci-github-publish/actions/deploy/report@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
   with:
     # The repository where the deployment was made
     # Default: `${{ github.event.repository.name }}`

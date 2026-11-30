@@ -47,7 +47,7 @@ draft releases whose Git tag has not been created yet.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/release/update@bf24f894f60a3def62a8750f3964d05acb052c11 # 3.1.2
+- uses: hoverkraft-tech/ci-github-publish/actions/release/update@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
   with:
     # Existing tag name of the GitHub release to update
     # This input is required.

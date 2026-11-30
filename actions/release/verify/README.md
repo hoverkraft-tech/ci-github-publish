@@ -21,7 +21,7 @@ Verify release tags and publication state without changing the repository. When 
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/release/verify@bf24f894f60a3def62a8750f3964d05acb052c11 # 3.1.2
+- uses: hoverkraft-tech/ci-github-publish/actions/release/verify@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
   with:
     # Optional JSON array of validated artifact IDs from this workflow run and source commit. Omit for source-only releases. Supplied artifacts must pass all identity checks. Require successful validation jobs with needs; this action does not prove validation passed.
     # Default: `[]`

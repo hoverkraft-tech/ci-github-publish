@@ -66,7 +66,7 @@ on:
 permissions: {}
 jobs:
   clean-deploy-argocd-app-of-apps:
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/clean-deploy-argocd-app-of-apps.yml@bf24f894f60a3def62a8750f3964d05acb052c11 # 3.1.2
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/clean-deploy-argocd-app-of-apps.yml@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
     permissions:
       contents: read
       pull-requests: write
@@ -148,7 +148,7 @@ concurrency:
 
 jobs:
   deploy:
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/clean-deploy-argocd-app-of-apps.yml@bf24f894f60a3def62a8750f3964d05acb052c11 # 3.1.2
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/clean-deploy-argocd-app-of-apps.yml@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
     secrets:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       github-app-key: ${{ secrets.GITHUB_APP_KEY }}

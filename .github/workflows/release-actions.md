@@ -60,7 +60,7 @@ on:
 permissions: {}
 jobs:
   release-actions:
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/release-actions.yml@bf24f894f60a3def62a8750f3964d05acb052c11 # 3.1.2
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/release-actions.yml@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
     permissions:
       contents: read
     secrets:

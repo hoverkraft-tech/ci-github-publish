@@ -22,6 +22,10 @@ jobs:
     permissions:
       actions: read
       contents: read
+      id-token: write
+      packages: read
+      pull-requests: write
+      security-events: write
 
   lint:
     name: linter

@@ -12,7 +12,7 @@ permissions: {}
 
 jobs:
   test-action-distributions:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/test-action-distributions.yml@ae467050dbd6e92f8072b2dc9e898bc78d093e7d # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/test-action-distributions.yml@58e2dc7aef918536d5c801d9ec2032694ce586d1 # PR #683 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -25,7 +25,7 @@ jobs:
 
   lint:
     name: linter
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@ae467050dbd6e92f8072b2dc9e898bc78d093e7d # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@58e2dc7aef918536d5c801d9ec2032694ce586d1 # PR #683 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -143,7 +143,7 @@ jobs:
       - test-action-release-delete
       - test-action-release-prepare-and-plan
       - test-action-release-summarize-changelog
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@ae467050dbd6e92f8072b2dc9e898bc78d093e7d # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@58e2dc7aef918536d5c801d9ec2032694ce586d1 # PR #683 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -176,6 +176,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@ae467050dbd6e92f8072b2dc9e898bc78d093e7d # PR #683 (unreleased)
+      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@58e2dc7aef918536d5c801d9ec2032694ce586d1 # PR #683 (unreleased)
         with:
           job-results: ${{ toJSON(needs) }}

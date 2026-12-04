@@ -19,7 +19,7 @@ reports without publishing comments. One outer `ci-reports` job consolidates all
 results, including failures, and updates the CI summary and comment. A separate
 `CI complete` job requires all producers and reporting to succeed; it explicitly
 lists any jobs that may be skipped. See the
-[common reporting contract](https://github.com/hoverkraft-tech/ci-github-common/blob/feat/native-github-coverage/docs/usage/ci-reports.md).
+[common reporting contract](https://github.com/hoverkraft-tech/ci-github-common/blob/5.0.0/.github/workflows/publish-ci-reports.md).
 The Jampack CLI test retains JUnit without measuring third-party coverage.
 
 For source or dependency changes, run these commands in the package directory:

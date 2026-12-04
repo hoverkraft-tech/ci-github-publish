@@ -8,7 +8,7 @@ permissions: {}
 jobs:
   continuous-integration:
     name: Continuous integration for "release/summarize-changelog" action
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@3ba26a82aae406c87bb99c80dfe46299fc808cbb # PR #624 (unreleased)
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@a52b36c38477c7e8419c6e8ac582bc51df906228 # PR #624 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -21,7 +21,6 @@ jobs:
       build: ""
       lint: ""
       code-ql: '{"languages":"typescript","config-file":".github/codeql/config.yml"}'
-      test: '{"test-results":"junit.xml","test-coverage":"lcov.info"}'
 
   tests:
     name: Tests for "release/summarize-changelog" action

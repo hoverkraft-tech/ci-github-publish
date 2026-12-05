@@ -5,8 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"test": "node --test",
-		"test:watch": "node --test --watch",
-		"test:ci": "node $(test \"$CI_TEST_COVERAGE\" = true && printf %s --experimental-test-coverage) --test-coverage-include='**/actions/release/summarize-changelog/**' --test-coverage-exclude='**/dist/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=\"$CI_REPORTS_DIR/junit.xml\" --test-reporter=lcov --test-reporter-destination=\"$CI_REPORTS_DIR/lcov.info\" --test"
+		"test:watch": "node --test --watch"
 	},
 	"keywords": [
 		"github-action",

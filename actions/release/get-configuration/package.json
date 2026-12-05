@@ -2,7 +2,7 @@
 	"name": "release-get-configuration",
 	"private": true,
 	"scripts": {
-		"test": "node --test",
+		"test": "node --test '--test-coverage-include=**/actions/release/get-configuration/**' '--test-coverage-exclude=**/dist/**' '--test-coverage-include=**/actions/release/get-configuration/**' '--test-coverage-exclude=**/dist/**'",
 		"test:watch": "node --test --watch",
 		"build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && ncc build src/index.js --out dist --target es2022 --no-cache --license licenses.txt"
 	},

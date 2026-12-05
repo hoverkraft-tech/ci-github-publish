@@ -4,7 +4,7 @@
 	"description": "Generate concise release summaries from existing changelogs",
 	"type": "module",
 	"scripts": {
-		"test": "node --test",
+		"test": "node --test '--test-coverage-include=**/actions/release/summarize-changelog/**' '--test-coverage-exclude=**/dist/**' '--test-coverage-include=**/actions/release/summarize-changelog/**' '--test-coverage-exclude=**/dist/**'",
 		"test:watch": "node --test --watch"
 	},
 	"keywords": [

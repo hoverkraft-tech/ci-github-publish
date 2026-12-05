@@ -4,8 +4,7 @@
 	"private": true,
 	"description": "Locked Jampack dependency for the deploy/jampack GitHub Action",
 	"scripts": {
-		"test": "node --test",
-		"test:ci": "node $(test \"$CI_TEST_COVERAGE\" = true && printf %s --experimental-test-coverage) --test-reporter=lcov --test-reporter-destination=\"$CI_REPORTS_DIR/lcov.info\" --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=\"$CI_REPORTS_DIR/junit.xml\""
+		"test": "node --test"
 	},
 	"author": "hoverkraft",
 	"license": "MIT",

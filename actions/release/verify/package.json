@@ -6,8 +6,6 @@
 		"node": ">=24"
 	},
 	"scripts": {
-		"test": "node --test index.test.js",
-		"pretest:ci": "mkdir -p \"${CI_REPORTS_DIR:-.reports}\"",
-		"test:ci": "node $(test \"${CI_TEST_COVERAGE:-true}\" = true && printf %s --experimental-test-coverage) --test-coverage-include='index.js' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=\"${CI_REPORTS_DIR:-.reports}/junit.xml\" --test-reporter=lcov --test-reporter-destination=\"${CI_REPORTS_DIR:-.reports}/lcov.info\" --test index.test.js"
+		"test": "node --test index.test.js"
 	}
 }

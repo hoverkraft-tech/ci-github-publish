@@ -1,4 +1,10 @@
-.PHONY: help npm-update
+GIT_COMMON_DIR := $(shell git rev-parse --path-format=absolute --git-common-dir)
+
+SHELL := /bin/bash
+.DEFAULT_GOAL := help
+.PHONY: help lint lint-fix setup test build check-distributions deps-audit ci
+
+ACTION_PACKAGES := $(sort $(patsubst %/package.json,%,$(shell find actions -name node_modules -prune -o -name dist -prune -o -name package.json -print)))
 
 help: ## Display help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
@@ -17,62 +23,64 @@ lint-fix: ## Execute linting and fix
 		-e FIX_BIOME_FORMAT=true \
 	)
 
-setup: ## Install npm dependencies for all package.json files under actions/
-	@echo "Installing npm dependencies for all packages..."
-	$(call run_npm_for_packages,install)
+setup: ## Install locked action development dependencies
+	$(call run_npm_for_packages,ci --ignore-scripts --no-audit --no-fund)
 
-npm-audit-fix: ## Execute npm audit fix
-	@echo "Running npm audit fix for all packages..."
-	$(call run_npm_for_packages,audit fix)
-
-npm-update: ## Interactively update npm dependencies for all action packages
-	$(call run_npm_for_packages,exec --yes --package=npm-check-updates -- ncu --interactive --install always --packageManager npm --packageFile "$$pkg")
-
-test: ## Execute tests
-	@echo "Running tests for all packages..."
+test: ## Run action source tests
 	$(call run_npm_for_packages,test)
 
-ci: ## Execute CI tasks
+build: ## Rebuild action distributions where present
+	$(call run_npm_for_packages,run --if-present build)
+
+check-distributions: build ## Verify committed distributions match their source
+	@set -eu; changes="$$(git status --porcelain --untracked-files=all -- ':(glob)actions/**/dist/**')"; \
+	if [ -n "$$changes" ]; then \
+		printf '%s\n' "$$changes"; \
+		echo 'Run make build and commit the generated distributions.' >&2; \
+		exit 1; \
+	fi
+
+deps-audit: ## Check action dependencies without changing lockfiles
+	$(call run_npm_for_packages,audit)
+
+ci: ## Install dependencies and run checks without applying fixes
 	$(MAKE) setup
-	$(MAKE) npm-audit-fix || true
-	$(MAKE) lint-fix
 	$(MAKE) test
+	$(MAKE) check-distributions
+	$(MAKE) lint
 
 define run_linter
 	DEFAULT_WORKSPACE="$(CURDIR)"; \
-	LINTER_IMAGE="linter:latest"; \
+	LINTER_IMAGE="ci-github-publish-linter:local"; \
 	VOLUME="$$DEFAULT_WORKSPACE:$$DEFAULT_WORKSPACE"; \
 	DEFAULT_BRANCH="$$(git -C "$$DEFAULT_WORKSPACE" rev-parse --abbrev-ref HEAD 2>/dev/null)"; \
 	docker build --platform=linux/amd64 --build-arg UID=$(shell id -u) --build-arg GID=$(shell id -g) --tag $$LINTER_IMAGE .; \
 	docker run \
+		-v "$(GIT_COMMON_DIR):$(GIT_COMMON_DIR):ro" \
 		--platform=linux/amd64 \
 		-v $$VOLUME \
 		--rm \
+		-e RUN_LOCAL=true \
 		-e DEFAULT_WORKSPACE="$$DEFAULT_WORKSPACE" \
 		-e DEFAULT_BRANCH="$$DEFAULT_BRANCH" \
+		-e IGNORE_GITIGNORED_FILES=true \
 		-e USE_FIND_ALGORITHM=false \
 		-e FILTER_REGEX_INCLUDE="$(filter-out $@,$(MAKECMDGOALS))" \
 		$(1) \
 		$$LINTER_IMAGE
 endef
 
-define run_npm_for_packages
-	@set -uo pipefail; \
-	overall_status=0; \
-	packages="$$(find actions -type f -name package.json -not -path '*/node_modules/*' -not -path '*/dist/*' -print | sort)"; \
-	for pkg in $$packages; do \
-		pkg_dir="$$(dirname "$$pkg")"; \
-		echo "---"; \
-		echo "npm $(1) in $$pkg_dir"; \
-		if ! npm --prefix "$$pkg_dir" $(1); then \
-			overall_status=1; \
-		fi; \
-	done; \
-	exit $$overall_status
-endef
-
 #############################
 # Argument fix workaround
 #############################
+ifneq ($(filter lint lint-fix,$(firstword $(MAKECMDGOALS))),)
 %:
 	@:
+endif
+
+define run_npm_for_packages
+	@set -eu; \
+	for directory in $(ACTION_PACKAGES); do \
+		npm --prefix "$$directory" $(1); \
+	done
+endef

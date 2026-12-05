@@ -5,7 +5,7 @@
 	"description": "Compute release versions and notes, and optionally save a GitHub draft",
 	"type": "module",
 	"scripts": {
-		"test": "node --test",
+		"test": "node --test '--test-coverage-include=**/actions/release/prepare/**' '--test-coverage-exclude=**/dist/**'",
 		"test:watch": "node --test --watch",
 		"build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && ncc build src/index.js --out dist --target es2022 --no-cache --license licenses.txt && node scripts/collect-licenses.js",
 		"test:distribution": "node --test src/index.test.js src/scope.test.js"

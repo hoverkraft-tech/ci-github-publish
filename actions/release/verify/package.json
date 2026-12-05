@@ -6,6 +6,6 @@
 		"node": ">=24"
 	},
 	"scripts": {
-		"test": "node --test index.test.js"
+		"test": "node --test '--test-coverage-include=index.js' index.test.js"
 	}
 }

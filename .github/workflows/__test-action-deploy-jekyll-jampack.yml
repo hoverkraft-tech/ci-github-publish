@@ -6,26 +6,6 @@ on:
 permissions: {}
 
 jobs:
-  continuous-integration:
-    name: Continuous integration for "deploy/${{ matrix.action }}" action
-    strategy:
-      matrix:
-        action: [jekyll, jampack]
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@133df96fa31a002107174959beafa09808597051 # PR #624 (unreleased)
-    permissions:
-      actions: read
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-    with:
-      working-directory: ./actions/deploy/${{ matrix.action }}
-      build: ""
-      lint: ""
-      code-ql: '{"languages":"typescript","config-file":".github/codeql/config.yml"}'
-      test: ${{ format('{{"engine":"node:test","coverage":{0},"arguments":["--test-coverage-include=**/actions/deploy/{1}/**","--test-coverage-exclude=**/dist/**"]}}', toJSON(matrix.action != 'jampack'), matrix.action) }}
-
   tests:
     name: Tests for "deploy/jekyll" and "deploy/jampack" actions
     runs-on: ubuntu-latest

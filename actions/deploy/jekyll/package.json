@@ -3,7 +3,7 @@
 	"version": "1.0.0",
 	"description": "Tests for the deploy/jekyll GitHub Action",
 	"scripts": {
-		"test": "node --test",
+		"test": "node --test '--test-coverage-include=**/actions/deploy/jekyll/**' '--test-coverage-exclude=**/dist/**'",
 		"test:watch": "node --test --watch"
 	},
 	"keywords": [

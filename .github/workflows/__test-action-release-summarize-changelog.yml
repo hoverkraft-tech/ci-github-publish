@@ -6,23 +6,6 @@ on:
 permissions: {}
 
 jobs:
-  continuous-integration:
-    name: Continuous integration for "release/summarize-changelog" action
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@133df96fa31a002107174959beafa09808597051 # PR #624 (unreleased)
-    permissions:
-      actions: read
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-    with:
-      working-directory: ./actions/release/summarize-changelog
-      build: ""
-      lint: ""
-      code-ql: '{"languages":"typescript","config-file":".github/codeql/config.yml"}'
-
-      test: '{"engine":"node:test","arguments":["--test-coverage-include=**/actions/release/summarize-changelog/**","--test-coverage-exclude=**/dist/**"]}'
   tests:
     name: Tests for "release/summarize-changelog" action
     runs-on: ubuntu-latest

@@ -11,12 +11,16 @@ on: # yamllint disable-line rule:truthy
 permissions: {}
 
 jobs:
-  test-action-distributions:
-    name: Verify committed action distributions
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/test-action-distributions.yml@39d275501cf843d69e1a39123859b83b63ff5327 # PR #701 (unreleased)
+  continuous-integration:
+    name: Action package CI
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@144c1e37ac102c3ac52ffc96ab2f89786c4684b4 # PR #624 (unreleased)
     permissions:
       actions: read
       contents: read
+      packages: read
+      security-events: write
+    with:
+      code-ql: '{"languages":"javascript-typescript","config-file":".github/codeql/config.yml"}'
 
   test-action-release-verify:
     uses: $/.github/workflows/__test-action-release-verify.yml
@@ -135,7 +139,7 @@ jobs:
   reports:
     if: always()
     needs:
-      - test-action-distributions
+      - continuous-integration
       - test-action-release-verify
       - lint
       - test-action-check-url-lighthouse
@@ -163,7 +167,7 @@ jobs:
     name: CI complete
     if: always()
     needs:
-      - test-action-distributions
+      - continuous-integration
       - test-action-release-verify
       - lint
       - test-action-check-url-lighthouse

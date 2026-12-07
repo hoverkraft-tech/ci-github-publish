@@ -1,5 +1,5 @@
 {
-	"openai": "gpt-6.2-sol",
+	"openai": "gpt-6-astra-healthcare",
 	"anthropic": "claude-fable-5-2",
 	"google-genai": "gemini-4-neon",
 	"xai": "grok-4.7",

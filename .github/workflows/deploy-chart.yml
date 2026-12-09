@@ -216,7 +216,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/checkout@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+      - uses: hoverkraft-tech/ci-github-common/actions/checkout@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
         if: inputs.tag == ''
         with:
           fetch-depth: 0
@@ -229,7 +229,7 @@ jobs:
 
       - id: get-issue-number
         if: inputs.tag == '' && github.event_name == 'issue_comment'
-        uses: hoverkraft-tech/ci-github-common/actions/get-issue-number@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+        uses: hoverkraft-tech/ci-github-common/actions/get-issue-number@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
 
       - id: get-tag
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -385,7 +385,7 @@ jobs:
       chart-values: ${{ steps.set-chart-values.outputs.chart-values }}
       deploy-values: ${{ steps.set-chart-values.outputs.deploy-values }}
     steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/checkout@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+      - uses: hoverkraft-tech/ci-github-common/actions/checkout@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
 
       - id: set-chart-values
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0

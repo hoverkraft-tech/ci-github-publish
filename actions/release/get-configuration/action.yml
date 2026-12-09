@@ -89,7 +89,7 @@ runs:
           core.setOutput('temp-config-path', tempConfigRelativePath);
 
     - if: steps.resolve-config-paths.outputs.requires-checkout == 'true'
-      uses: hoverkraft-tech/ci-github-common/actions/checkout@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+      uses: hoverkraft-tech/ci-github-common/actions/checkout@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
       with:
         fetch-depth: "1"
         sparse-checkout: .github/${{ steps.resolve-config-paths.outputs.repository-config-path }}

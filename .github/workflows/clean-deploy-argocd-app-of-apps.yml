@@ -118,7 +118,7 @@ jobs:
           permission-pull-requests: write
       # jscpd:ignore-end
 
-      - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@af0bdd6313bd49aaf4a8a7f0de005fb0db856b03 # 4.3.3
+      - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
         if: steps.remove-files.outputs.has-changes == 'true'
         with:
           github-token: ${{ steps.generate-token.outputs.token || secrets.github-token || github.token }} # zizmor: ignore[secrets-outside-env] reusable workflow token override is intentional

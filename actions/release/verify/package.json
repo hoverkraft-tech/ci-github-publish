@@ -1,0 +1,11 @@
+{
+	"name": "release-verify",
+	"private": true,
+	"type": "commonjs",
+	"engines": {
+		"node": ">=24"
+	},
+	"scripts": {
+		"test": "node --test '--test-coverage-include=index.js' index.test.js"
+	}
+}

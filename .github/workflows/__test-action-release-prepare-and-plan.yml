@@ -6,29 +6,11 @@ on:
 permissions: {}
 
 jobs:
-  continuous-integration:
-    name: Continuous integration for "release/${{ matrix.action }}" action
-    strategy:
-      matrix:
-        action: [prepare, plan]
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@191d7230d57982bfc11d57f68b005f386a6d7fbf # 3.1.1
-    permissions:
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
-    with:
-      working-directory: ./actions/release/${{ matrix.action }}
-      build: ""
-      code-ql: '{"languages":"typescript","config-file":".github/codeql/config.yml"}'
-      lint: ""
-      test: '{"comment":false,"report-group":"test-action-release-prepare-and-plan"}'
-
   tests:
     name: Tests for "release/plan" action
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       pull-requests: read
     steps:

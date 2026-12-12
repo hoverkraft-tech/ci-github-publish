@@ -4,9 +4,8 @@
 	"description": "Generate concise release summaries from existing changelogs",
 	"type": "module",
 	"scripts": {
-		"test": "node --test",
-		"test:watch": "node --test --watch",
-		"test:ci": "node --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=coverage/junit.xml --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test"
+		"test": "node --test '--test-coverage-include=**/actions/release/summarize-changelog/**' '--test-coverage-exclude=**/dist/**' '--test-coverage-include=**/actions/release/summarize-changelog/**' '--test-coverage-exclude=**/dist/**'",
+		"test:watch": "node --test --watch"
 	},
 	"keywords": [
 		"github-action",

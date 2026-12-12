@@ -4,9 +4,7 @@
 	"private": true,
 	"description": "Locked Jampack dependency for the deploy/jampack GitHub Action",
 	"scripts": {
-		"test": "node --test",
-		"test:ci": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=coverage/junit.xml",
-		"pretest:ci": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\""
+		"test": "node --test"
 	},
 	"author": "hoverkraft",
 	"license": "MIT",
@@ -21,7 +19,8 @@
 		},
 		"@divriots/cheerio": {
 			"undici": "6.29.1"
-		}
+		},
+		"css-what": "8.1.0"
 	},
 	"engines": {
 		"node": ">=24.0.0"

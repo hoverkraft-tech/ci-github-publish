@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { ReleaseConfiguration } from "./ReleaseConfiguration.js";
 
-const { run } = await import(process.env.ACTION_ENTRYPOINT || "./index.js");
+const { run } = await import("./index.js");
 
 async function fixture(t) {
 	const directory = await fs.mkdtemp(

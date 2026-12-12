@@ -8,7 +8,7 @@ import { compileFunction } from "node:vm";
 import { parse } from "yaml";
 import { prepareConfiguration, resolvePlan } from "../../plan/index.js";
 
-const { run } = await import(process.env.ACTION_ENTRYPOINT || "./index.js");
+const { run } = await import("./index.js");
 
 const require = createRequire(import.meta.url);
 const action = parse(

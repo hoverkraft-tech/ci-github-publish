@@ -20,13 +20,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        directory:
-          - actions/deploy/jampack
-          - actions/deploy/jekyll
-          - actions/release/plan
-          - actions/release/summarize-changelog
-          - actions/release/verify
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@717dfa7f8ab67d8fbc27888d00995cc499f157f5 # PR #637
+        include:
+          - directory: actions/deploy/jampack
+          - directory: actions/deploy/jekyll
+          - directory: actions/release/plan
+          - directory: actions/release/summarize-changelog
+          - directory: actions/release/verify
+          - directory: actions/release/get-configuration
+            build: '{"artifact":"dist"}'
+          - directory: actions/release/prepare
+            build: '{"artifact":"dist"}'
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@0dee2da09aac2f85929cf2646d1e3d5f00c2c2ec # PR #637
     permissions:
       actions: read
       contents: read
@@ -34,27 +38,19 @@ jobs:
       security-events: write
     with:
       working-directory: ${{ matrix.directory }}
+      build: ${{ matrix.build || 'auto' }}
       code-ql: ${{ strategy.job-index == 0 && '{"languages":"javascript-typescript","config-file":".github/codeql/config.yml"}' || '' }}
       dependency-review: ${{ strategy.job-index == 0 }}
       test: ${{ matrix.directory == 'actions/deploy/jampack' && '{"coverage":false}' || 'auto' }}
 
-  action-ci:
-    name: Action CI (${{ matrix.directory }})
-    strategy:
-      fail-fast: false
-      matrix:
-        directory:
-          - actions/release/get-configuration
-          - actions/release/prepare
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/action-ci.yml@717dfa7f8ab67d8fbc27888d00995cc499f157f5 # PR #637
+  distributions:
+    needs: continuous-integration
+    if: ${{ !cancelled() }}
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/action-distributions.yml@b8068cd7b97363c5e66932e167bdf95f2dcbf884 # PR #709
     permissions:
       actions: read
       contents: read
-      packages: read
-      security-events: write
-    with:
-      working-directory: ${{ matrix.directory }}
-      repository-checks: false
+      pull-requests: read
 
   test-action-release-verify:
     uses: $/.github/workflows/__test-action-release-verify.yml

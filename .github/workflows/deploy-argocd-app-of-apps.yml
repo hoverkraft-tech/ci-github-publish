@@ -143,7 +143,7 @@ jobs:
             core.setOutput("initiated-by", initiatedBy);
 
       - id: chart-variables
-        uses: hoverkraft-tech/ci-github-container/actions/helm/parse-chart-uri@b055d6ce0f3a5e223615ad494d88d92e17af11e5 # 4.2.0
+        uses: hoverkraft-tech/ci-github-container/actions/helm/parse-chart-uri@dbedfb4cb17babf5aaf490ae9ff0a18da81cac08 # 4.3.0
         with:
           uri: ${{ steps.check-client-payload.outputs.chart }}
 

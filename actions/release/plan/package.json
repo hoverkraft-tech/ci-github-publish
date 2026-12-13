@@ -2,9 +2,10 @@
 	"name": "release-plan",
 	"version": "1.0.0",
 	"private": true,
-	"description": "Tests for the release/plan GitHub Action",
+	"description": "Detect release changes and plan the release without creating a tag",
+	"type": "commonjs",
 	"scripts": {
-		"test": "node --test '--test-coverage-include=**/actions/release/plan/**' '--test-coverage-exclude=**/dist/**'",
+		"test": "node --test '--test-coverage-include=*.js' '--test-coverage-exclude=*.test.js'",
 		"test:watch": "node --test --watch"
 	},
 	"author": "hoverkraft",

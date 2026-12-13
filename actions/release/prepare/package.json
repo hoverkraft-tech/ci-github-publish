@@ -1,6 +1,5 @@
 {
 	"name": "release-prepare",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Compute release versions and notes, and optionally save a GitHub draft",
 	"type": "module",

@@ -1,6 +1,5 @@
 {
 	"name": "release-verify",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Verify release tags and artifacts against the workflow source commit",
 	"type": "commonjs",

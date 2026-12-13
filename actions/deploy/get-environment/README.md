@@ -44,7 +44,7 @@ Action to get the environment to deploy regarding the workflow context.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/deploy/get-environment@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
+- uses: hoverkraft-tech/ci-github-publish/actions/deploy/get-environment@9ab156fa0791c10ab8f27f50c28c69bdb664bdcc # 3.1.4
   with:
     # Environment where to deploy.
     environment: ""

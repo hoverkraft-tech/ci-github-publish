@@ -1,6 +1,5 @@
 {
 	"name": "release-summarize-changelog",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Generate concise release summaries from existing changelogs",
 	"type": "module",

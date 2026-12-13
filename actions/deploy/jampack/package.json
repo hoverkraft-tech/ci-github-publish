@@ -1,6 +1,5 @@
 {
 	"name": "deploy-jampack",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Locked Jampack dependency for the deploy/jampack GitHub Action",
 	"type": "commonjs",

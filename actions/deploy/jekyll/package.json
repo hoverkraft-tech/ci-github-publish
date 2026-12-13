@@ -1,6 +1,5 @@
 {
 	"name": "deploy-jekyll",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Prepare Jekyll site files, page links and assets",
 	"type": "commonjs",

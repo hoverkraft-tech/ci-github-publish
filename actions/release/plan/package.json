@@ -1,6 +1,5 @@
 {
 	"name": "release-plan",
-	"version": "1.0.0",
 	"private": true,
 	"description": "Detect release changes and plan the release without creating a tag",
 	"type": "commonjs",

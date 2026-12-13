@@ -1,22 +1,18 @@
 {
 	"name": "release-summarize-changelog",
 	"version": "1.0.0",
+	"private": true,
 	"description": "Generate concise release summaries from existing changelogs",
 	"type": "module",
 	"scripts": {
-		"test": "node --test '--test-coverage-include=**/actions/release/summarize-changelog/**' '--test-coverage-exclude=**/dist/**' '--test-coverage-include=**/actions/release/summarize-changelog/**' '--test-coverage-exclude=**/dist/**'",
+		"test": "node --test '--test-coverage-include={src,maintenance}/**' '--test-coverage-exclude=**/*.test.js'",
 		"test:watch": "node --test --watch"
 	},
-	"keywords": [
-		"github-action",
-		"release",
-		"changelog",
-		"summary",
-		"langchain",
-		"llm"
-	],
 	"author": "hoverkraft",
 	"license": "MIT",
+	"engines": {
+		"node": ">=24.0.0"
+	},
 	"dependencies": {
 		"@langchain/anthropic": "1.6.5",
 		"@langchain/deepseek": "1.1.26",
@@ -25,8 +21,5 @@
 		"@langchain/xai": "1.5.7",
 		"html-to-text": "^10.0.1",
 		"langchain": "1.6.7"
-	},
-	"engines": {
-		"node": ">=24.0.0"
 	}
 }

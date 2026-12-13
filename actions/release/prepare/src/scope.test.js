@@ -6,9 +6,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { compileFunction } from "node:vm";
 import { parse } from "yaml";
+// Exercise the shipped configuration action without installing sibling dependencies.
+import { run as override } from "../../get-configuration/dist/index.js";
 import { prepareConfiguration, resolvePlan } from "../../plan/index.js";
-
-const { run } = await import("./index.js");
+import { run } from "./index.js";
 
 const require = createRequire(import.meta.url);
 const action = parse(
@@ -22,9 +23,6 @@ const generate = compileFunction(
 		.script,
 	["require", "process", "core"],
 );
-
-// Exercise the shipped configuration action without installing sibling dependencies.
-import { run as override } from "../../get-configuration/dist/index.js";
 
 const workflow = ".github/workflows/release.yml";
 const repo = { owner: "example", repo: "project" };

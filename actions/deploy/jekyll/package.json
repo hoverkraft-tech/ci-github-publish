@@ -1,16 +1,13 @@
 {
 	"name": "deploy-jekyll",
 	"version": "1.0.0",
-	"description": "Tests for the deploy/jekyll GitHub Action",
+	"private": true,
+	"description": "Prepare Jekyll site files, page links and assets",
+	"type": "commonjs",
 	"scripts": {
-		"test": "node --test '--test-coverage-include=**/actions/deploy/jekyll/**' '--test-coverage-exclude=**/dist/**'",
+		"test": "node --test '--test-coverage-include=*.js' '--test-coverage-exclude=*.test.js'",
 		"test:watch": "node --test --watch"
 	},
-	"keywords": [
-		"github-action",
-		"jekyll",
-		"static-site"
-	],
 	"author": "hoverkraft",
 	"license": "MIT",
 	"engines": {

@@ -91,7 +91,7 @@ on:
 permissions: {}
 jobs:
   deploy-chart:
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/deploy-chart.yml@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/deploy-chart.yml@9ab156fa0791c10ab8f27f50c28c69bdb664bdcc # 3.1.4
     permissions:
       actions: read
       attestations: write
@@ -384,7 +384,7 @@ permissions:
 jobs:
   deploy:
     name: Deploy
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/deploy-chart.yml@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/deploy-chart.yml@9ab156fa0791c10ab8f27f50c28c69bdb664bdcc # 3.1.4
     secrets:
       oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
       github-app-key: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }}

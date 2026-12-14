@@ -17,10 +17,8 @@ jobs:
       actions: read
       contents: write
       deployments: write
-      id-token: write
-      issues: write
       packages: read
-      pull-requests: write
+      pull-requests: read
       security-events: write
       statuses: write
     secrets:

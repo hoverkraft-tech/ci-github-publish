@@ -57,10 +57,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
 
   lint:
     name: linter
@@ -68,9 +64,7 @@ jobs:
     permissions:
       actions: read
       contents: read
-      issues: write
       packages: read
-      pull-requests: write
       security-events: write
       statuses: write
 
@@ -78,21 +72,18 @@ jobs:
     needs: lint
     uses: $/.github/workflows/__test-action-check-url-lighthouse.yml
     permissions:
-      actions: read
       contents: read
 
   test-action-check-url-ping:
     needs: lint
     uses: $/.github/workflows/__test-action-check-url-ping.yml
     permissions:
-      actions: read
       contents: read
 
   test-action-deploy-argocd-manifest-files:
     needs: lint
     uses: $/.github/workflows/__test-action-deploy-argocd-manifest-files.yml
     permissions:
-      actions: read
       contents: read
 
   test-action-deploy-jekyll-jampack:
@@ -101,10 +92,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
 
   test-action-deployment:
     needs: lint
@@ -112,7 +99,6 @@ jobs:
     secrets:
       CI_BOT_APP_PRIVATE_KEY: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }}
     permissions:
-      actions: read
       contents: read
       deployments: write
       pull-requests: read
@@ -123,16 +109,11 @@ jobs:
     permissions:
       actions: read
       contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
 
   test-action-release-create:
     needs: lint
     uses: $/.github/workflows/__test-action-release-create.yml
     permissions:
-      actions: read
       contents: write
       pull-requests: read
 
@@ -140,7 +121,6 @@ jobs:
     needs: [lint, test-action-release-create]
     uses: $/.github/workflows/__test-action-release-delete.yml
     permissions:
-      actions: read
       contents: write
       pull-requests: read
 
@@ -149,11 +129,8 @@ jobs:
     uses: $/.github/workflows/__test-action-release-prepare-and-plan.yml
     permissions:
       actions: read
-      contents: write
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
+      contents: read
+      pull-requests: read
 
   test-action-release-summarize-changelog:
     needs: lint
@@ -161,7 +138,3 @@ jobs:
     permissions:
       actions: read
       contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write

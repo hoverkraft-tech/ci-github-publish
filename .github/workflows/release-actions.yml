@@ -5,8 +5,8 @@
 # Keep an existing `# Project title` inside the markers or leave them empty to use
 # the repository name. A root action keeps its own guide unless you opt into a catalog.
 #
-# Use `<!-- actions:start -->` and `<!-- actions:end -->` to list public actions.
 # Use `<!-- workflows:start -->` and `<!-- workflows:end -->` for reusable workflows.
+# Use `<!-- actions:start -->` and `<!-- actions:end -->` to list public actions.
 #
 # CI Dokumentor refreshes marked sections from the full repository when components
 # change, including renames and deletions. The surrounding text stays editable.

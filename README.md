@@ -37,6 +37,25 @@ Self-hosted runners require version 2.336.0 or newer.
 Provide the deployment credentials and GitHub permissions required by the
 selected action or workflow.
 
+<!-- workflows:start -->
+
+## Reusable workflows
+
+| Workflow                                                                                    | Description                                                                                           |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [Clean Deploy - ArgoCD App Of Apps](.github/workflows/clean-deploy-argocd-app-of-apps.md)   | Reusable workflow that clean a deployment in an ArgoCD App Of Apps Pattern context.                   |
+| [Clean deploy](.github/workflows/clean-deploy.md)                                           | Reusable workflow to clean some deployment.                                                           |
+| [Deploy ArgoCD App of Apps](.github/workflows/deploy-argocd-app-of-apps.md)                 | This reusable workflow automates the deployment of a Helm chart using the ArgoCD App Of Apps pattern. |
+| [Deploy chart](.github/workflows/deploy-chart.md)                                           | Reusable workflow: Deploy Helm chart                                                                  |
+| [Deploy - Checks](.github/workflows/deploy-checks.md)                                       | Reusable workflow that performs deployment checks.                                                    |
+| [Deploy - Finish](.github/workflows/deploy-finish.md)                                       | Reusable workflow that performs the end of a deployment.                                              |
+| [Deploy - Start](.github/workflows/deploy-start.md)                                         | Reusable workflow: prepare and start a deployment.                                                    |
+| [Finish deploy - ArgoCD App of Apps](.github/workflows/finish-deploy-argocd-app-of-apps.md) | Reusable workflow to finish a deploy process in an ArgoCD App Of Apps Pattern context.                |
+| [Prepare release](.github/workflows/prepare-release.md)                                     | Reusable workflow that performs release preparation tasks:                                            |
+| [Release Actions](.github/workflows/release-actions.md)                                     | Update action guides, workflow guides and the repository catalog in one pull request.                 |
+
+<!-- workflows:end -->
+
 <!-- actions:start -->
 
 ## Actions
@@ -101,25 +120,6 @@ selected action or workflow.
 | [Deployment - Get workflow failure](actions/workflow/get-workflow-failure/README.md) | Inspect the current workflow run and return any failed jobs. |
 
 <!-- actions:end -->
-
-<!-- workflows:start -->
-
-## Reusable workflows
-
-| Workflow                                                                                    | Description                                                                                           |
-| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [Clean Deploy - ArgoCD App Of Apps](.github/workflows/clean-deploy-argocd-app-of-apps.md)   | Reusable workflow that clean a deployment in an ArgoCD App Of Apps Pattern context.                   |
-| [Clean deploy](.github/workflows/clean-deploy.md)                                           | Reusable workflow to clean some deployment.                                                           |
-| [Deploy ArgoCD App of Apps](.github/workflows/deploy-argocd-app-of-apps.md)                 | This reusable workflow automates the deployment of a Helm chart using the ArgoCD App Of Apps pattern. |
-| [Deploy chart](.github/workflows/deploy-chart.md)                                           | Reusable workflow: Deploy Helm chart                                                                  |
-| [Deploy - Checks](.github/workflows/deploy-checks.md)                                       | Reusable workflow that performs deployment checks.                                                    |
-| [Deploy - Finish](.github/workflows/deploy-finish.md)                                       | Reusable workflow that performs the end of a deployment.                                              |
-| [Deploy - Start](.github/workflows/deploy-start.md)                                         | Reusable workflow: prepare and start a deployment.                                                    |
-| [Finish deploy - ArgoCD App of Apps](.github/workflows/finish-deploy-argocd-app-of-apps.md) | Reusable workflow to finish a deploy process in an ArgoCD App Of Apps Pattern context.                |
-| [Prepare release](.github/workflows/prepare-release.md)                                     | Reusable workflow that performs release preparation tasks:                                            |
-| [Release Actions](.github/workflows/release-actions.md)                                     | Update action guides, workflow guides and the repository catalog in one pull request.                 |
-
-<!-- workflows:end -->
 
 The [release guide](docs/usage/release.md) explains how to plan and publish a release.
 

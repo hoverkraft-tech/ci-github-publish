@@ -37,6 +37,10 @@ Use `<!-- header:start -->` and `<!-- header:end -->` for the repository title a
 Keep an existing `# Project title` inside the markers or leave them empty to use
 the repository name. A root action keeps its own guide unless you opt into a catalog.
 
+Use `<!-- overview:start -->` and `<!-- overview:end -->` for the repository
+description in GitHub's **About** section. After editing it, run the calling
+workflow manually or let the next push to the default branch refresh it.
+
 Use `<!-- workflows:start -->` and `<!-- workflows:end -->` for reusable workflows.
 Use `<!-- actions:start -->` and `<!-- actions:end -->` to list public actions.
 

@@ -38,7 +38,7 @@ Determine all the manifest files needed to deploy the application using ArgoCD f
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/argocd/get-manifest-files@9ab156fa0791c10ab8f27f50c28c69bdb664bdcc # 3.1.4
+- uses: hoverkraft-tech/ci-github-publish/actions/argocd/get-manifest-files@0356683c97af2d1f155f77a9578ad92a3ae35316 # 3.1.5
   with:
     # Environment name (e.g. production, review-apps:pr-1234).
     # This is used to determine the application directory and extra manifest directory.

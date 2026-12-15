@@ -64,7 +64,7 @@ on:
 permissions: {}
 jobs:
   deploy-finish:
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/deploy-finish.yml@9ab156fa0791c10ab8f27f50c28c69bdb664bdcc # 3.1.4
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/deploy-finish.yml@0356683c97af2d1f155f77a9578ad92a3ae35316 # 3.1.5
     permissions:
       actions: read
       contents: read

@@ -39,7 +39,7 @@ The action always sends `User-Agent: hoverkraft-tech-url-lighthouse-action` when
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/check/url-lighthouse@9ab156fa0791c10ab8f27f50c28c69bdb664bdcc # 3.1.4
+- uses: hoverkraft-tech/ci-github-publish/actions/check/url-lighthouse@0356683c97af2d1f155f77a9578ad92a3ae35316 # 3.1.5
   with:
     # The URL to audit using Lighthouse.
     # This input is required.

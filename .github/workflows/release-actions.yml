@@ -1,8 +1,12 @@
 # Update action guides, workflow guides and the repository catalog in one pull request.
 #
-# Add `<!-- actions:start -->` and `<!-- actions:end -->` on separate lines in the root
-# `README.md` to list public actions. Use `<!-- workflows:start -->` and
-# `<!-- workflows:end -->` for reusable workflows.
+# In the root `README.md`, put each marker on its own line.
+# Use `<!-- header:start -->` and `<!-- header:end -->` for the repository title and logo.
+# Keep an existing `# Project title` inside the markers or leave them empty to use
+# the repository name. A root action keeps its own guide unless you opt into a catalog.
+#
+# Use `<!-- actions:start -->` and `<!-- actions:end -->` to list public actions.
+# Use `<!-- workflows:start -->` and `<!-- workflows:end -->` for reusable workflows.
 #
 # CI Dokumentor refreshes marked sections from the full repository when components
 # change, including renames and deletions. The surrounding text stays editable.
@@ -107,24 +111,16 @@ jobs:
               [
                 './README.md',
                 './CONTRIBUTING.md',
-                './.github/logo.svg',
               ].filter(documentationPath => fs.existsSync(documentationPath))
               .map(documentationPath => path.resolve(documentationPath))
             );
 
-            // Retrieve extra documentation files
-            const extraDocumentationFiles = process.env.EXTRA_DOCUMENTATION_FILES
-              ? process.env.EXTRA_DOCUMENTATION_FILES
-                  .split('\n')
-                  .map(filePath => filePath.trim())
-                  .filter(Boolean)
-              : [];
-            if(extraDocumentationFiles.length > 0){
-              const extraGlobber = await glob.create(extraDocumentationFiles.join('\n'));
-              for await (const file of extraGlobber.globGenerator()) {
-                core.debug(`Found extra documentation file: ${file}`);
-                allFiles.add(file);
-              }
+            // Include the repository logo alongside the generated guides.
+            const extraFiles = await glob.create(
+              ['.github/logo.*', process.env.EXTRA_DOCUMENTATION_FILES].filter(Boolean).join('\n')
+            );
+            for await (const file of extraFiles.globGenerator()) {
+              allFiles.add(file);
             }
 
             // Retrieve action manifests
@@ -169,6 +165,7 @@ jobs:
             LICENSE*
             SECURITY.md
             .github/SECURITY.md
+            .github/logo.*
             CONTRIBUTING.md
           output_renamed_files_as_deleted_and_added: true
           dir_names_exclude_current_dir: true
@@ -199,7 +196,9 @@ jobs:
             // Match deleted paths as well. Only live manifests can be passed to the generator.
             if ((updateAll || changed.size) && fs.existsSync('README.md')) {
               const readme = fs.readFileSync('README.md', 'utf8');
-              if (/^<!-- (actions|workflows):start -->$/m.test(readme)) {
+              const catalog = /^<!-- (actions|workflows):start -->$/m.test(readme);
+              const rootAction = fs.existsSync('action.yml') || fs.existsSync('action.yaml');
+              if (catalog || (!rootAction && /^<!-- header:start -->$/m.test(readme))) {
                 sources.push('README.md');
               }
             }

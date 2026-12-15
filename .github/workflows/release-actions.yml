@@ -5,6 +5,10 @@
 # Keep an existing `# Project title` inside the markers or leave them empty to use
 # the repository name. A root action keeps its own guide unless you opt into a catalog.
 #
+# Use `<!-- overview:start -->` and `<!-- overview:end -->` for the repository
+# description in GitHub's **About** section. After editing it, run the calling
+# workflow manually or let the next push to the default branch refresh it.
+#
 # Use `<!-- workflows:start -->` and `<!-- workflows:end -->` for reusable workflows.
 # Use `<!-- actions:start -->` and `<!-- actions:end -->` to list public actions.
 #
@@ -194,11 +198,18 @@ jobs:
             const sources = select(process.env.MANIFEST_FILES);
 
             // Match deleted paths as well. Only live manifests can be passed to the generator.
-            if ((updateAll || changed.size) && fs.existsSync('README.md')) {
+            if (fs.existsSync('README.md')) {
               const readme = fs.readFileSync('README.md', 'utf8');
               const catalog = /^<!-- (actions|workflows):start -->$/m.test(readme);
               const rootAction = fs.existsSync('action.yml') || fs.existsSync('action.yaml');
-              if (catalog || (!rootAction && /^<!-- header:start -->$/m.test(readme))) {
+              const managed = catalog || (!rootAction && /^<!-- (header|overview):start -->$/m.test(readme));
+
+              // Editing About does not change any tracked files.
+              const about = context.payload.repository?.description;
+              const overview = readme.match(/^<!-- overview:start -->\r?\n([\s\S]*?)^<!-- overview:end -->$/m);
+              const aboutChanged = overview && about !== undefined &&
+                overview[1].replace(/^## Overview$/m, '').trim() !== (about ?? '').trim();
+              if (managed && (updateAll || changed.size || aboutChanged)) {
                 sources.push('README.md');
               }
             }

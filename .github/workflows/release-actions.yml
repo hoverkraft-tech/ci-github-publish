@@ -9,6 +9,9 @@
 # description in GitHub's **About** section. After editing it, run the calling
 # workflow manually or let the next push to the default branch refresh it.
 #
+# Use `<!-- badges:start -->` and `<!-- badges:end -->` for repository badges.
+# Add custom badges in `.github/readme-badges.json` at the repository root.
+#
 # Use `<!-- workflows:start -->` and `<!-- workflows:end -->` for reusable workflows.
 # Use `<!-- actions:start -->` and `<!-- actions:end -->` to list public actions.
 #
@@ -45,8 +48,9 @@ on:
         type: string
       extra-badges:
         description: |
-          JSON array of extra badges to include in generated documentation.
-          Each badge should have `label`, `url`, and optional `linkUrl` properties.
+          JSON array of badges to append after the built-in badges.
+          Defaults to `.github/readme-badges.json` in the repository root. Pass `[]` to skip the file.
+          Each badge requires `label` and `url`. Set `linkUrl` to make it clickable.
         required: false
         type: string
       github-app-client-id:
@@ -170,6 +174,7 @@ jobs:
             SECURITY.md
             .github/SECURITY.md
             .github/logo.*
+            .github/readme-badges.json
             CONTRIBUTING.md
           output_renamed_files_as_deleted_and_added: true
           dir_names_exclude_current_dir: true
@@ -191,7 +196,8 @@ jobs:
             const fs = require('node:fs');
             const changed = new Set(JSON.parse(process.env.CHANGED_FILES || '[]'));
             const currentWorkflow = process.env.GITHUB_WORKFLOW_REF.slice(process.env.GITHUB_REPOSITORY.length + 1).split('@')[0];
-            const updateAll = process.env.UPDATE_ALL === 'true' || changed.has(currentWorkflow);
+            const updateAll = process.env.UPDATE_ALL === 'true' ||
+              changed.has(currentWorkflow) || changed.has('.github/readme-badges.json');
             const select = paths => paths.split('\n').filter(file => file && (updateAll || changed.has(file)));
 
             const docs = select(process.env.DOCUMENTATION_FILES);
@@ -202,7 +208,7 @@ jobs:
               const readme = fs.readFileSync('README.md', 'utf8');
               const catalog = /^<!-- (actions|workflows):start -->$/m.test(readme);
               const rootAction = fs.existsSync('action.yml') || fs.existsSync('action.yaml');
-              const managed = catalog || (!rootAction && /^<!-- (header|overview):start -->$/m.test(readme));
+              const managed = catalog || (!rootAction && /^<!-- (header|overview|badges):start -->$/m.test(readme));
 
               // Editing About does not change any tracked files.
               const about = context.payload.repository?.description;

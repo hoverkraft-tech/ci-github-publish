@@ -41,6 +41,9 @@ Use `<!-- overview:start -->` and `<!-- overview:end -->` for the repository
 description in GitHub's **About** section. After editing it, run the calling
 workflow manually or let the next push to the default branch refresh it.
 
+Use `<!-- badges:start -->` and `<!-- badges:end -->` for repository badges.
+Add custom badges in `.github/readme-badges.json` at the repository root.
+
 Use `<!-- workflows:start -->` and `<!-- workflows:end -->` for reusable workflows.
 Use `<!-- actions:start -->` and `<!-- actions:end -->` to list public actions.
 
@@ -96,8 +99,9 @@ jobs:
       # List of extra documentation files to update (if any).
       documentation-files: ""
 
-      # JSON array of extra badges to include in generated documentation.
-      # Each badge should have `label`, `url`, and optional `linkUrl` properties.
+      # JSON array of badges to append after the built-in badges.
+      # Defaults to `.github/readme-badges.json` in the repository root. Pass `[]` to skip the file.
+      # Each badge requires `label` and `url`. Set `linkUrl` to make it clickable.
       extra-badges: ""
 
       # GitHub App Client ID to generate GitHub token in place of github-token.
@@ -121,8 +125,9 @@ jobs:
 | **`merge-method`**         | Merge strategy for the documentation pull request: `merge`, `rebase`, or `squash`.                       | **false**    | **string**  | `rebase`            |
 |                            | Use `squash` for branches requiring signed commits and enable squash merging in the repository settings. |              |             |                     |
 | **`documentation-files`**  | List of extra documentation files to update (if any).                                                    | **false**    | **string**  | -                   |
-| **`extra-badges`**         | JSON array of extra badges to include in generated documentation.                                        | **false**    | **string**  | -                   |
-|                            | Each badge should have `label`, `url`, and optional `linkUrl` properties.                                |              |             |                     |
+| **`extra-badges`**         | JSON array of badges to append after the built-in badges.                                                | **false**    | **string**  | -                   |
+|                            | Defaults to `.github/readme-badges.json` in the repository root. Pass `[]` to skip the file.             |              |             |                     |
+|                            | Each badge requires `label` and `url`. Set `linkUrl` to make it clickable.                               |              |             |                     |
 | **`github-app-client-id`** | GitHub App Client ID to generate GitHub token in place of github-token.                                  | **false**    | **string**  | -                   |
 |                            | See <https://github.com/actions/create-github-app-token>.                                                |              |             |                     |
 

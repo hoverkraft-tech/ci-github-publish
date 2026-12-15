@@ -1,3 +1,4 @@
+# ci-dokumentor: internal
 name: "Release - Prepare (internal helper)"
 description: |
   Compute the release version and notes, and optionally save them as a GitHub draft.

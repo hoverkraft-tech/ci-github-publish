@@ -30,16 +30,14 @@
 
 ## Overview
 
-Reusable workflow that detects changed GitHub Actions and workflow files,
-generates or updates their readme documentation (including version updates),
-and publishes the resulting documentation changes back to the repository.
+Update action guides, workflow guides and the repository catalog in one pull request.
 
-Key behaviors:
+Add `<!-- actions:start -->` and `<!-- actions:end -->` on separate lines in the root
+`README.md` to list public actions. Use `<!-- workflows:start -->` and
+`<!-- workflows:end -->` for reusable workflows.
 
-- Detect changed actions and workflows (or optionally update all).
-- Generate documentation files for each changed Action/workflow
-- Commit and push documentation updates (via a pull request.
-- Publish documentation to GitHub Pages on push to default branch.
+CI Dokumentor refreshes marked sections from the full repository when components
+change, including renames and deletions. The surrounding text stays editable.
 
 ### Permissions
 

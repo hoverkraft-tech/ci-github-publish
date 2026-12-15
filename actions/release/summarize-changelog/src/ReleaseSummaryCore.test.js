@@ -20,6 +20,7 @@ function createLoggerStub() {
 
 describe("ReleaseSummaryCore", () => {
 	it("builds the prompt from evidence services and returns the generated summary", async () => {
+		// Arrange
 		const prompts = [];
 		const core = new ReleaseSummaryCore(
 			createFileSystemServiceStub("actions/release"),
@@ -58,6 +59,7 @@ describe("ReleaseSummaryCore", () => {
 			},
 		);
 
+		// Act
 		const result = await core.summarize({
 			changelogBody:
 				"feat(api): add project filters (#42)\nBREAKING: renamed deployment output https://example.com/breaking",
@@ -69,6 +71,7 @@ describe("ReleaseSummaryCore", () => {
 			}),
 		});
 
+		// Assert
 		assert.match(result.summary, /^## Release Summary/m);
 		assert.match(result.summary, /^## Breaking changes/m);
 		assert.equal(prompts.length, 1);
@@ -80,6 +83,7 @@ describe("ReleaseSummaryCore", () => {
 	});
 
 	it("rejects templates that remove the breaking changes placeholder", async () => {
+		// Arrange
 		const core = new ReleaseSummaryCore(
 			createFileSystemServiceStub(),
 			createLoggerStub(),
@@ -101,6 +105,7 @@ describe("ReleaseSummaryCore", () => {
 			},
 		);
 
+		// Act and assert
 		await assert.rejects(
 			() =>
 				core.summarize({
@@ -116,6 +121,7 @@ describe("ReleaseSummaryCore", () => {
 	});
 
 	it("rejects missing llm-model input", async () => {
+		// Arrange
 		const core = new ReleaseSummaryCore(
 			createFileSystemServiceStub(),
 			createLoggerStub(),
@@ -137,6 +143,7 @@ describe("ReleaseSummaryCore", () => {
 			},
 		);
 
+		// Act and assert
 		await assert.rejects(
 			() =>
 				core.summarize({
@@ -150,6 +157,7 @@ describe("ReleaseSummaryCore", () => {
 	});
 
 	it("rejects llm-config values that are not JSON objects", async () => {
+		// Arrange
 		const core = new ReleaseSummaryCore(
 			createFileSystemServiceStub(),
 			createLoggerStub(),
@@ -171,6 +179,7 @@ describe("ReleaseSummaryCore", () => {
 			},
 		);
 
+		// Act and assert
 		await assert.rejects(
 			() =>
 				core.summarize({
@@ -185,6 +194,7 @@ describe("ReleaseSummaryCore", () => {
 	});
 
 	it("prunes oversized prompt sections to stay within a prompt budget", async () => {
+		// Arrange
 		const prompts = [];
 		const repeatedLine =
 			"feat(api): introduce a large amount of changelog context for token pruning checks (#42)";
@@ -228,6 +238,7 @@ describe("ReleaseSummaryCore", () => {
 			},
 		);
 
+		// Act
 		await core.summarize({
 			changelogBody: largeChangelogBody,
 			llmModel: "gpt-5.4",
@@ -236,6 +247,7 @@ describe("ReleaseSummaryCore", () => {
 			llmConfig: "{}",
 		});
 
+		// Assert
 		assert.equal(prompts.length, 1);
 		assert.ok(prompts[0].length <= 12000);
 		assert.match(prompts[0], /\[truncated for prompt budget\]/);

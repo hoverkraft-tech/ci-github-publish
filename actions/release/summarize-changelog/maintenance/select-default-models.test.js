@@ -5,7 +5,7 @@ import {
 	isRelevantSummaryModel,
 	selectDefaultModel,
 	serializeDefaultModels,
-} from "./selectDefaultModels.js";
+} from "./select-default-models.js";
 
 function model(overrides) {
 	return {
@@ -95,6 +95,7 @@ describe("isRelevantSummaryModel", () => {
 
 describe("selectDefaultModel", () => {
 	it("picks the newest relevant model by release date", () => {
+		// Arrange
 		const providerData = {
 			models: {
 				a: model({ id: "chat-old", release_date: "2024-01-01" }),
@@ -107,10 +108,15 @@ describe("selectDefaultModel", () => {
 			},
 		};
 
-		assert.equal(selectDefaultModel(providerData).id, "chat-new");
+		// Act
+		const selected = selectDefaultModel(providerData).id;
+
+		// Assert
+		assert.equal(selected, "chat-new");
 	});
 
 	it("prefers the shorter id when release dates tie", () => {
+		// Arrange
 		const providerData = {
 			models: {
 				a: model({ id: "chat-flash-variant", release_date: "2025-06-01" }),
@@ -118,20 +124,30 @@ describe("selectDefaultModel", () => {
 			},
 		};
 
-		assert.equal(selectDefaultModel(providerData).id, "chat-flash");
+		// Act
+		const selected = selectDefaultModel(providerData).id;
+
+		// Assert
+		assert.equal(selected, "chat-flash");
 	});
 
 	it("returns null when no model qualifies", () => {
+		// Arrange
 		const providerData = {
 			models: { a: model({ tool_call: false }) },
 		};
 
-		assert.equal(selectDefaultModel(providerData), null);
+		// Act
+		const selected = selectDefaultModel(providerData);
+
+		// Assert
+		assert.equal(selected, null);
 	});
 });
 
 describe("computeDefaultModels", () => {
 	it("updates changed providers and reports the changes", () => {
+		// Arrange
 		const apiData = {
 			openai: {
 				models: { a: model({ id: "gpt-next", release_date: "2025-07-01" }) },
@@ -143,11 +159,13 @@ describe("computeDefaultModels", () => {
 			},
 		};
 
+		// Act
 		const { map, changes } = computeDefaultModels(apiData, {
 			openai: "gpt-5",
 			anthropic: "claude-sonnet-latest",
 		});
 
+		// Assert
 		assert.deepEqual(map, {
 			openai: "gpt-next",
 			anthropic: "claude-sonnet-latest",
@@ -164,20 +182,25 @@ describe("computeDefaultModels", () => {
 	});
 
 	it("keeps the current value when a provider has no qualifying model", () => {
+		// Arrange
 		const apiData = { openai: { models: { a: model({ tool_call: false }) } } };
 
+		// Act
 		const { map, changes } = computeDefaultModels(apiData, { openai: "gpt-5" });
 
+		// Assert
 		assert.deepEqual(map, { openai: "gpt-5" });
 		assert.equal(changes.length, 0);
 	});
 
 	it("keeps unknown providers untouched", () => {
+		// Act
 		const { map, changes } = computeDefaultModels(
 			{},
 			{ "custom-provider": "x" },
 		);
 
+		// Assert
 		assert.deepEqual(map, { "custom-provider": "x" });
 		assert.equal(changes.length, 0);
 	});
@@ -185,11 +208,13 @@ describe("computeDefaultModels", () => {
 
 describe("serializeDefaultModels", () => {
 	it("writes valid JSON using Biome-compatible indentation and a final newline", () => {
+		// Act
 		const serialized = serializeDefaultModels({
 			openai: "gpt-5",
 			anthropic: "claude-sonnet-latest",
 		});
 
+		// Assert
 		assert.equal(
 			serialized,
 			'{\n\t"openai": "gpt-5",\n\t"anthropic": "claude-sonnet-latest"\n}\n',

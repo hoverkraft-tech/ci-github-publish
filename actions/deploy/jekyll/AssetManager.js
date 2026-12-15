@@ -1,8 +1,8 @@
 const { randomUUID } = require("node:crypto");
 const { join, basename, dirname, resolve, sep } = require("node:path");
 const { statSync, mkdirSync } = require("node:fs");
-const { WorkspacePathResolver } = require("./workspace-path-resolver");
-const { SiteFileManager } = require("./site-file-manager");
+const { WorkspacePathResolver } = require("./WorkspacePathResolver");
+const { SiteFileManager } = require("./SiteFileManager");
 
 const ASSETS_ROOT = "assets";
 const ASSETS_PUBLIC_PREFIX = `{{site.baseurl}}/${ASSETS_ROOT}`;

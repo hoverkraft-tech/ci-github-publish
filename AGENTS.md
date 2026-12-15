@@ -16,7 +16,7 @@ This project is a collection of **opinionated GitHub Actions** for streamlined C
 - **[Actions](README.md#actions)** - Complete catalog of available actions by category
 - **[Reusable Workflows](README.md#reusable-workflows)** - Orchestration workflows for complex deployments
 - **[Contributing](README.md#contributing)** - Guidelines for contributing to the project; Structure patterns and development standards
-- **[Development Workflow](README.md#development-workflow)** - Commands for linting, testing, and local development
+- **[Development Workflow](docs/development/action-distributions.md)** - Commands for linting, testing, and local development
 
 ## Agent-Specific Development Patterns
 

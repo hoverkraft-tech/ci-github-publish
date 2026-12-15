@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup - Configure mock server
+      - name: Arrange - Configure mock server
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -94,7 +94,7 @@ jobs:
             await setupMockEndpoint('/redirect-target', 200);
 
       # Test 1: Successful URL check
-      - name: Test 1 - Successful URL check
+      - name: Act - Successful URL check
         id: test-success
         uses: $/actions/check/url-ping
         with:
@@ -103,7 +103,7 @@ jobs:
           timeout: "${{ env.DEFAULT_TIMEOUT }}"
           retries: "${{ env.DEFAULT_ATTEMPTS }}"
 
-      - name: Assert - Test 1 success
+      - name: Assert - Success
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           EXPECTED_STATUS: "200"
@@ -124,7 +124,7 @@ jobs:
             console.log(`✅ ${process.env.TEST_NAME} passed`);
 
       # Test 2: Multiple expected status codes
-      - name: Test 2 - Multiple expected status codes (404 allowed)
+      - name: Act - Multiple expected status codes (404 allowed)
         id: test-multiple-status
         uses: $/actions/check/url-ping
         with:
@@ -133,7 +133,7 @@ jobs:
           timeout: "${{ env.DEFAULT_TIMEOUT }}"
           retries: "${{ env.DEFAULT_ATTEMPTS }}"
 
-      - name: Assert - Test 2 multiple status codes
+      - name: Assert - Multiple status codes
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           EXPECTED_STATUS: "404"
@@ -147,7 +147,7 @@ jobs:
             console.log(`✅ ${process.env.TEST_NAME} passed`);
 
       # Test 3: Timeout handling
-      - name: Test 3 - Timeout handling
+      - name: Act - Timeout handling
         id: test-timeout
         continue-on-error: true
         uses: $/actions/check/url-ping
@@ -157,7 +157,7 @@ jobs:
           timeout: "1"
           retries: "${{ env.DEFAULT_ATTEMPTS }}"
 
-      - name: Assert - Test 3 timeout
+      - name: Assert - Timeout
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           TEST_NAME: "Test 3 - Timeout handling"
@@ -171,7 +171,7 @@ jobs:
             console.log(`✅ ${process.env.TEST_NAME} passed: Correctly failed as expected`);
 
       # Test 4: Retry with exponential backoff
-      - name: Setup - Configure intermittent failure endpoint for retry test
+      - name: Arrange - Configure intermittent failure endpoint for retry test
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           # jscpd:ignore-start
@@ -254,7 +254,7 @@ jobs:
             }
           # jscpd:ignore-end
 
-      - name: Test 4 - Retry with exponential backoff
+      - name: Act - Retry with exponential backoff
         id: test-retry
         uses: $/actions/check/url-ping
         with:
@@ -263,7 +263,7 @@ jobs:
           timeout: "${{ env.DEFAULT_TIMEOUT }}"
           retries: "3"
 
-      - name: Assert - Test 4 retry success
+      - name: Assert - Retry success
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           EXPECTED_STATUS: "200"
@@ -284,7 +284,7 @@ jobs:
             assert.equal(attemptCount, 3, `Expected 3 attempts (two failures then success), got: ${attemptCount}`);
 
       # Test 5: Redirect handling when redirects are disabled
-      - name: Test 5 - Redirect handling (follow disabled)
+      - name: Act - Redirect handling (follow disabled)
         id: test-redirect-disabled
         uses: $/actions/check/url-ping
         with:
@@ -294,7 +294,7 @@ jobs:
           timeout: "${{ env.DEFAULT_TIMEOUT }}"
           retries: "${{ env.DEFAULT_ATTEMPTS }}"
 
-      - name: Assert - Test 5 redirect disabled
+      - name: Assert - Redirect disabled
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           EXPECTED_STATUS: "301"
@@ -308,7 +308,7 @@ jobs:
             console.log(`✅ ${process.env.TEST_NAME} passed`);
 
       # Test 6: Redirect handling when redirects are enabled
-      - name: Test 6 - Redirect handling (follow enabled)
+      - name: Act - Redirect handling (follow enabled)
         id: test-redirect-enabled
         uses: $/actions/check/url-ping
         with:
@@ -318,7 +318,7 @@ jobs:
           timeout: "${{ env.DEFAULT_TIMEOUT }}"
           retries: "${{ env.DEFAULT_ATTEMPTS }}"
 
-      - name: Assert - Test 6 redirect enabled
+      - name: Assert - Redirect enabled
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           EXPECTED_STATUS: "200"
@@ -332,7 +332,7 @@ jobs:
             console.log(`✅ ${process.env.TEST_NAME} passed`);
 
       # Test 7: Invalid URL handling
-      - name: Test 7 - Invalid URL handling
+      - name: Act - Invalid URL handling
         id: test-invalid-url
         continue-on-error: true
         uses: $/actions/check/url-ping
@@ -342,7 +342,7 @@ jobs:
           timeout: "${{ env.DEFAULT_TIMEOUT }}"
           retries: "${{ env.DEFAULT_ATTEMPTS }}"
 
-      - name: Assert - Test 7 invalid URL
+      - name: Assert - Invalid URL
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           TEST_NAME: "Test 7 - Invalid URL handling"
@@ -357,7 +357,7 @@ jobs:
             console.log(`✅ ${process.env.TEST_NAME} passed: Correctly failed as expected`);
 
       # Test 8: Real-world endpoint test
-      - name: Test 8 - Real-world endpoint
+      - name: Act - Real-world endpoint
         id: test-real-world
         uses: $/actions/check/url-ping
         with:
@@ -366,7 +366,7 @@ jobs:
           timeout: "30"
           retries: "2"
 
-      - name: Assert - Test 8 real-world
+      - name: Assert - Real-world
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           EXPECTED_STATUS: "200"
@@ -380,7 +380,7 @@ jobs:
             console.log(`✅ ${process.env.TEST_NAME} passed`);
 
       # Test 9: Max retries exhausted
-      - name: Setup - Configure persistent failure endpoint
+      - name: Arrange - Configure persistent failure endpoint
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -423,7 +423,7 @@ jobs:
               req.end();
             });
 
-      - name: Test 9 - Max retries exhausted
+      - name: Act - Max retries exhausted
         id: test-max-retries
         continue-on-error: true
         uses: $/actions/check/url-ping
@@ -433,7 +433,7 @@ jobs:
           timeout: "5"
           retries: "2"
 
-      - name: Assert - Test 9 max retries
+      - name: Assert - Max retries
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           TEST_NAME: "Test 9 - Max retries exhausted"
@@ -459,18 +459,3 @@ jobs:
               throw new Error(`Expected at least ${expectedMinAttempts} attempts before failure, got: ${attemptCount}`);
             }
             console.log(`✅ ${process.env.TEST_NAME} passed: Correctly failed as expected`);
-
-      - name: Summary - All tests completed
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          script: |
-            console.log("🎉 All URL ping action tests completed successfully!");
-            console.log("Test coverage includes:");
-            console.log("  ✅ Successful responses");
-            console.log("  ✅ Multiple expected status codes");
-            console.log("  ✅ Timeout handling");
-            console.log("  ✅ Retry with exponential backoff");
-            console.log("  ✅ Redirect handling");
-            console.log("  ✅ Invalid URL handling");
-            console.log("  ✅ Real-world endpoint testing");
-            console.log("  ✅ Max retries exhausted");

@@ -7,8 +7,8 @@ const {
 	resolve,
 } = require("node:path");
 const { readFileSync } = require("node:fs");
-const { toPosixPath } = require("./asset-manager");
-const { SiteFileManager } = require("./site-file-manager");
+const { toPosixPath } = require("./AssetManager");
+const { SiteFileManager } = require("./SiteFileManager");
 
 const INDEX_BASENAME = "index.md";
 const LIQUID_TAG_PATTERN = /(\{%[^%]+%\})/g;

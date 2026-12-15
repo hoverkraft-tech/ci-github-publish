@@ -49,14 +49,17 @@ function mockGemini(context, { failures, status = 503, text } = {}) {
 
 describe("LlmSummaryService provider retries", () => {
 	it("recovers from prolonged Gemini overload without caller configuration", async (context) => {
+		// Arrange
 		const { requests, delays } = mockGemini(context, { failures: 8 });
 		const messages = [];
 		const service = new LlmSummaryService({
 			info: (message) => messages.push(message),
 		});
 
+		// Act
 		const summary = await service.generate(INPUTS, "Summarize this changelog");
 
+		// Assert
 		assert.deepEqual(summary, SUMMARY);
 		assert.equal(requests.length, 9);
 		assert.ok(
@@ -75,8 +78,10 @@ describe("LlmSummaryService provider retries", () => {
 	});
 
 	it("propagates persistent overload after the default retry limit", async (context) => {
+		// Arrange
 		const { requests, delays } = mockGemini(context, { failures: Infinity });
 
+		// Act and assert
 		await assert.rejects(
 			new LlmSummaryService().generate(INPUTS, "Summarize this changelog"),
 			{ status: 503 },
@@ -88,8 +93,10 @@ describe("LlmSummaryService provider retries", () => {
 
 	for (const maxRetries of [0, 2]) {
 		it(`honors an explicit retry limit of ${maxRetries}`, async (context) => {
+			// Arrange
 			const { requests, delays } = mockGemini(context, { failures: Infinity });
 
+			// Act and assert
 			await assert.rejects(
 				new LlmSummaryService().generate(
 					{ ...INPUTS, llmConfig: { maxRetries } },
@@ -105,11 +112,13 @@ describe("LlmSummaryService provider retries", () => {
 
 	for (const status of [400, 401, 403, 404]) {
 		it(`fails immediately for HTTP ${status}`, async (context) => {
+			// Arrange
 			const { requests, delays } = mockGemini(context, {
 				failures: Infinity,
 				status,
 			});
 
+			// Act and assert
 			await assert.rejects(
 				new LlmSummaryService().generate(INPUTS, "Summarize this changelog"),
 				{ status },
@@ -121,8 +130,10 @@ describe("LlmSummaryService provider retries", () => {
 	}
 
 	it("does not retry invalid summary JSON", async (context) => {
+		// Arrange
 		const { requests, delays } = mockGemini(context, { text: "not-json" });
 
+		// Act and assert
 		await assert.rejects(
 			new LlmSummaryService().generate(INPUTS, "Summarize this changelog"),
 			/The configured LLM returned invalid JSON:/,
@@ -134,9 +145,11 @@ describe("LlmSummaryService provider retries", () => {
 
 	for (const maxRetries of [-1, 1.5, "8", true, {}, Number.MAX_VALUE]) {
 		it(`rejects invalid maxRetries ${JSON.stringify(maxRetries)} before initializing the model`, async (context) => {
+			// Arrange
 			const initChatModel = context.mock.fn();
 			const service = new LlmSummaryService(undefined, initChatModel);
 
+			// Act and assert
 			await assert.rejects(
 				service.generate(
 					{ ...INPUTS, llmConfig: { maxRetries } },

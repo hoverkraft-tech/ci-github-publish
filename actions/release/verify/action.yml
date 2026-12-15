@@ -30,7 +30,7 @@ runs:
         REQUIRE_TAGS: ${{ inputs.require-tags }}
       with:
         script: |
-          const { ReleaseVerification } = require(process.env.ACTION_PATH + '/index.js');
+          const { ReleaseVerification } = require(process.env.ACTION_PATH + '/ReleaseVerification.js');
           if (!['true', 'false'].includes(process.env.REQUIRE_TAGS)) throw new Error('require-tags must be true or false.');
           const verification = new ReleaseVerification({ github, context });
           const releases = await verification.verify({

@@ -4,7 +4,7 @@ const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = require("node:fs");
 const { join } = require("node:path");
 const { tmpdir } = require("node:os");
 
-const { WorkspacePathResolver } = require("./workspace-path-resolver");
+const { WorkspacePathResolver } = require("./WorkspacePathResolver");
 
 function withTempDir(run) {
 	const tempDir = mkdtempSync(join(tmpdir(), "jekyll-workspace-path-"));
@@ -16,10 +16,11 @@ function withTempDir(run) {
 		});
 }
 
-describe("workspace-path-resolver.js", () => {
+describe("WorkspacePathResolver", () => {
 	describe("WorkspacePathResolver.resolveExistingWithinWorkspace", () => {
 		it("resolves an existing path inside the workspace", async () => {
 			await withTempDir(async (tempDir) => {
+				// Arrange
 				const workspacePath = join(tempDir, "workspace");
 				const filePath = join(workspacePath, "content", "guide.md");
 
@@ -28,8 +29,10 @@ describe("workspace-path-resolver.js", () => {
 
 				const resolver = new WorkspacePathResolver({ workspacePath });
 
+				// Act
 				const pathInfo = resolver.resolveExistingWithinWorkspace(filePath);
 
+				// Assert
 				assert.equal(pathInfo.path, filePath);
 				assert.equal(pathInfo.relativePath, "content/guide.md");
 			});
@@ -37,6 +40,7 @@ describe("workspace-path-resolver.js", () => {
 
 		it("rejects paths outside the workspace", async () => {
 			await withTempDir(async (tempDir) => {
+				// Arrange
 				const workspacePath = join(tempDir, "workspace");
 				const externalPath = join(tempDir, "external", "guide.md");
 
@@ -46,6 +50,7 @@ describe("workspace-path-resolver.js", () => {
 
 				const resolver = new WorkspacePathResolver({ workspacePath });
 
+				// Act and assert
 				assert.throws(
 					() => resolver.resolveExistingWithinWorkspace(externalPath),
 					/Path must stay within workspace/,

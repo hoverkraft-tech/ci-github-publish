@@ -9,8 +9,11 @@ const defaultModels = JSON.parse(
 
 describe("index.run", () => {
 	it("sets outputs from the release summary core flow", async () => {
+		// Arrange
 		const outputs = {};
 		const seenInputs = [];
+
+		// Act
 		await run({
 			core: {
 				info() {},
@@ -57,6 +60,7 @@ describe("index.run", () => {
 			},
 		});
 
+		// Assert
 		assert.equal(seenInputs.length, 1);
 		assert.equal(seenInputs[0].llmProvider, "openai");
 		assert.equal(seenInputs[0].llmModel, "gpt-5.4");
@@ -66,7 +70,10 @@ describe("index.run", () => {
 	});
 
 	it("resolves provider defaults when llm-model is omitted", async () => {
+		// Arrange
 		const seenInputs = [];
+
+		// Act
 		await run({
 			core: {
 				info() {},
@@ -101,6 +108,7 @@ describe("index.run", () => {
 			},
 		});
 
+		// Assert
 		assert.equal(seenInputs.length, 1);
 		assert.equal(seenInputs[0].llmProvider, "anthropic");
 		assert.equal(seenInputs[0].llmModel, defaultModels.anthropic);

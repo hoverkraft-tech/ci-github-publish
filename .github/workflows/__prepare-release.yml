@@ -3,7 +3,8 @@ name: Internal - Prepare release
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize]
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
 
 permissions: {}
 

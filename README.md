@@ -24,9 +24,9 @@
 
 ## Overview
 
-[Plan and publish a release](docs/usage/release.md), deploy an application
-or static site, and check the deployed URLs. Use the deployment actions
-to track progress in GitHub.
+This repository provides opinionated GitHub Actions and reusable workflows for
+managing software releases and deployments. It covers release planning and
+publication, deployment tracking and checks on live applications and static sites.
 
 ## Prerequisites
 
@@ -120,6 +120,8 @@ selected action or workflow.
 | [Release Actions](.github/workflows/release-actions.md)                                     | Update action guides, workflow guides and the repository catalog in one pull request.                 |
 
 <!-- workflows:end -->
+
+The [release guide](docs/usage/release.md) explains how to plan and publish a release.
 
 See the [documentation index](docs/README.md) for additional guides or the
 [development guide](docs/development/action-distributions.md) for local checks.

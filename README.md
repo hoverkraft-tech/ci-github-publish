@@ -3,7 +3,7 @@
 # Continuous Integration - GitHub - Publish
 
 <div align="center">
-  <img src=".github/logo.svg" width="60px" align="center" alt="hoverkraft-tech/ci-github-publish" />
+  <img src=".github/logo.svg" width="60px" align="center" alt="Logo for Continuous Integration - GitHub - Publish" />
 </div>
 
 ---

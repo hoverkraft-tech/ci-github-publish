@@ -205,7 +205,8 @@ jobs:
 
             // Match deleted paths as well. Only live manifests can be passed to the generator.
             if (fs.existsSync('README.md')) {
-              const readme = fs.readFileSync('README.md', 'utf8');
+              const readme = fs.readFileSync('README.md', 'utf8')
+                .replace(/^[ \t]*(<!-- \w+:(?:start|end) -->)[ \t]*$/gm, '$1');
               const catalog = /^<!-- (actions|workflows):start -->$/m.test(readme);
               const rootAction = fs.existsSync('action.yml') || fs.existsSync('action.yaml');
               const managed = catalog || (!rootAction && /^<!-- (header|overview|badges):start -->$/m.test(readme));
@@ -237,8 +238,9 @@ jobs:
 
       - name: 📖 Generate documentation
         id: generate-documentation
-        uses: hoverkraft-tech/ci-dokumentor@f3247c6d5858347a11b4a328d9626750b4d49517 # 0.6.2
+        uses: hoverkraft-tech/ci-dokumentor@7faa98b282447fdb62f8bde60f0449a74ea85004 # 0.7.0
         with:
+          ci-dokumentor-version: 0.7.0
           source: ${{ needs.get-documentation-changes.outputs.manifest-files }}
           extra-badges: ${{ inputs.extra-badges }}
 

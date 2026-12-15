@@ -1,13 +1,11 @@
-# Reusable workflow that detects changed GitHub Actions and workflow files,
-# generates or updates their readme documentation (including version updates),
-# and publishes the resulting documentation changes back to the repository.
+# Update action guides, workflow guides and the repository catalog in one pull request.
 #
-# Key behaviors:
+# Add `<!-- actions:start -->` and `<!-- actions:end -->` on separate lines in the root
+# `README.md` to list public actions. Use `<!-- workflows:start -->` and
+# `<!-- workflows:end -->` for reusable workflows.
 #
-# - Detect changed actions and workflows (or optionally update all).
-# - Generate documentation files for each changed Action/workflow
-# - Commit and push documentation updates (via a pull request.
-# - Publish documentation to GitHub Pages on push to default branch.
+# CI Dokumentor refreshes marked sections from the full repository when components
+# change, including renames and deletions. The surrounding text stays editable.
 
 name: Release Actions
 
@@ -69,6 +67,13 @@ permissions:
 jobs:
   get-documentation-changes:
     name: Get documentation changes
+    env:
+      MANIFEST_PATTERNS: |
+        actions/**/action.yml
+        actions/**/action.yaml
+        .github/workflows/*.yml
+        .github/workflows/*.yaml
+        !.github/workflows/__*
     runs-on: ${{ fromJson(inputs.runs-on) }}
     outputs:
       manifest-files: ${{ steps.get-changed-files.outputs.manifest-files }}
@@ -85,39 +90,9 @@ jobs:
         with:
           script: |
             const path = require('node:path');
-            const manifestFiles = [];
-
-            // Retrieve action manifests
-            const actionGlobber = await glob.create('./actions/**/action.yml');
-            for await (const file of actionGlobber.globGenerator()) {
-              core.debug(`Found action manifest: ${file}`);
-              manifestFiles.push(file);
-            }
-
-            // Retrieve workflow manifests
-            const workflowGlobber = await glob.create('./.github/workflows/*.yml');
-            for await (const file of workflowGlobber.globGenerator()) {
-              core.debug(`Found workflow manifest: ${file}`);
-              // Ignore internal workflows
-              if (file.match(/\/\.github\/workflows\/__.*\.yml$/)) {
-                core.debug(`Ignoring internal workflow manifest: ${file}`);
-                continue;
-              }
-              core.debug(`Including workflow manifest: ${file}`);
-              manifestFiles.push(file);
-            }
-
-            if (manifestFiles.length === 0) {
-              core.warning('No action or workflow manifests found.');
-              return;
-            }
-
-            core.setOutput(
-              'paths',
-              manifestFiles
-                .map(manifestPath => path.relative(process.env.GITHUB_WORKSPACE, manifestPath))
-                .join('\n')
-            );
+            const manifests = await glob.create(process.env.MANIFEST_PATTERNS);
+            const files = (await manifests.glob()).map(file => path.relative(process.env.GITHUB_WORKSPACE, file));
+            core.setOutput('paths', files.join('\n'));
 
       - id: get-documentation-files
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -190,7 +165,12 @@ jobs:
         with:
           files: |
             ${{ steps.get-documentation-files.outputs.paths }}
-            ${{ steps.get-manifest-files.outputs.paths }}
+            ${{ env.MANIFEST_PATTERNS }}
+            LICENSE*
+            SECURITY.md
+            .github/SECURITY.md
+            CONTRIBUTING.md
+          output_renamed_files_as_deleted_and_added: true
           dir_names_exclude_current_dir: true
           separator: "\n"
           json: true
@@ -207,63 +187,24 @@ jobs:
             ${{ steps.get-manifest-files.outputs.paths }}
         with:
           script: |
-            const { join, relative } = require('path');
-            const changedFiles = process.env.CHANGED_FILES ? JSON.parse(process.env.CHANGED_FILES).map(f => f.trim()).filter(Boolean) : [];
+            const fs = require('node:fs');
+            const changed = new Set(JSON.parse(process.env.CHANGED_FILES || '[]'));
+            const currentWorkflow = process.env.GITHUB_WORKFLOW_REF.slice(process.env.GITHUB_REPOSITORY.length + 1).split('@')[0];
+            const updateAll = process.env.UPDATE_ALL === 'true' || changed.has(currentWorkflow);
+            const select = paths => paths.split('\n').filter(file => file && (updateAll || changed.has(file)));
 
-            core.debug(`Changed files: ${changedFiles.join(', ')}`);
-            const currentWorkflow = process.env.GITHUB_WORKFLOW_REF.replace(`${process.env.GITHUB_REPOSITORY}/`, '').replace(/@.*/, '');
-            const currentWorkflowHasChanged = changedFiles.includes(currentWorkflow);
-            core.debug(`Current workflow: ${currentWorkflow} - has changed: ${currentWorkflowHasChanged}`);
+            const docs = select(process.env.DOCUMENTATION_FILES);
+            const sources = select(process.env.MANIFEST_FILES);
 
-            const updateAll = process.env.UPDATE_ALL.toLowerCase() === 'true';
-            const forceUpdate = currentWorkflowHasChanged || updateAll;
-            core.debug(`Force update: ${forceUpdate}`);
-
-            const documentationFiles = process.env.DOCUMENTATION_FILES
-              .split('\n')
-              .map(file => file.trim())
-              .filter(Boolean);
-
-            core.debug(`Documentation files: ${documentationFiles.join(', ')}`);
-
-            const changedDocumentationFiles = new Set();
-            for (const docPath of documentationFiles) {
-              if (forceUpdate || changedFiles.includes(docPath)) {
-                core.debug(`Including documentation file: ${docPath}`);
-                changedDocumentationFiles.add(docPath);
+            // Match deleted paths as well. Only live manifests can be passed to the generator.
+            if ((updateAll || changed.size) && fs.existsSync('README.md')) {
+              const readme = fs.readFileSync('README.md', 'utf8');
+              if (/^<!-- (actions|workflows):start -->$/m.test(readme)) {
+                sources.push('README.md');
               }
             }
-
-            core.debug(`Changed documentation files: ${Array.from(changedDocumentationFiles).join(', ')}`);
-
-            core.setOutput(
-              'documentation-files',
-                Array.from(changedDocumentationFiles)
-                .join('\n')
-            );
-
-            const manifestFiles = process.env.MANIFEST_FILES
-              .split('\n')
-              .map(file => file.trim())
-              .filter(Boolean);
-
-            core.debug(`Manifest files: ${manifestFiles.join(', ')}`);
-
-            const changedManifestFiles = new Set();
-            for(const manifestPath of manifestFiles) {
-              if (forceUpdate || changedFiles.includes(manifestPath)) {
-                core.debug(`Including manifest file: ${manifestPath}`);
-                changedManifestFiles.add(manifestPath);
-              }
-            }
-
-            core.debug(`Changed manifest files: ${Array.from(changedManifestFiles).join(', ')}`);
-
-            core.setOutput(
-              'manifest-files',
-                Array.from(changedManifestFiles)
-                .join('\n')
-            );
+            core.setOutput('documentation-files', docs.join('\n'));
+            core.setOutput('manifest-files', sources.join('\n'));
 
   generate-documentation:
     name: Generate documentation

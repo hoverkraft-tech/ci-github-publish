@@ -1,8 +1,14 @@
+<!-- header:start -->
+
 # Continuous Integration - GitHub - Publish
 
 <div align="center">
-  <img src=".github/logo.svg" width="60" alt="CI GitHub Publish logo" />
+  <img src=".github/logo.svg" width="60px" align="center" alt="hoverkraft-tech/ci-github-publish" />
 </div>
+
+---
+
+<!-- header:end -->
 
 [![Continuous Integration](https://github.com/hoverkraft-tech/ci-github-publish/actions/workflows/__main-ci.yml/badge.svg)](https://github.com/hoverkraft-tech/ci-github-publish/actions/workflows/__main-ci.yml)
 

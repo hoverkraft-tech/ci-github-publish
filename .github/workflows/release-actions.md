@@ -32,9 +32,13 @@
 
 Update action guides, workflow guides and the repository catalog in one pull request.
 
-Add `<!-- actions:start -->` and `<!-- actions:end -->` on separate lines in the root
-`README.md` to list public actions. Use `<!-- workflows:start -->` and
-`<!-- workflows:end -->` for reusable workflows.
+In the root `README.md`, put each marker on its own line.
+Use `<!-- header:start -->` and `<!-- header:end -->` for the repository title and logo.
+Keep an existing `# Project title` inside the markers or leave them empty to use
+the repository name. A root action keeps its own guide unless you opt into a catalog.
+
+Use `<!-- actions:start -->` and `<!-- actions:end -->` to list public actions.
+Use `<!-- workflows:start -->` and `<!-- workflows:end -->` for reusable workflows.
 
 CI Dokumentor refreshes marked sections from the full repository when components
 change, including renames and deletions. The surrounding text stays editable.

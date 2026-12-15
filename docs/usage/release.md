@@ -12,12 +12,9 @@ Release in this repository is action-first. The release surface is built from fo
 `create`, `update`, and `delete` manage release state. `summarize-changelog` generates
 end user release notes from drafted changelog content.
 
-`plan` and `create` share the internal
-[`release/prepare` helper](../../actions/release/prepare/README.md) for version and
-changelog calculation. Caller workflows use `plan` and `create`; both apply the
-same release-history filtering through this helper.
-
-That keeps release state changes explicit in the caller workflow and leaves validation, packaging, signing, and release-file preparation under repository control.
+`plan` and `create` use the same release history to calculate the version and
+changelog. Your workflow controls validation, packaging, signing, and release-file
+preparation.
 
 ## Override release configuration
 

@@ -47,6 +47,8 @@ Add custom badges in `.github/readme-badges.json` at the repository root.
 
 Use `<!-- workflows:start -->` and `<!-- workflows:end -->` for reusable workflows.
 Use `<!-- actions:start -->` and `<!-- actions:end -->` to list public actions.
+To keep a guide in the repository and exclude it from the catalog and public
+documentation, put `# ci-dokumentor: internal` on the first line of its manifest.
 
 CI Dokumentor refreshes marked sections from the full repository when components
 change, including renames and deletions. The surrounding text stays editable.
@@ -97,7 +99,8 @@ jobs:
       # Default: `rebase`
       merge-method: rebase
 
-      # List of extra documentation files to update (if any).
+      # Extra files to include in the public documentation artifact, one glob per line.
+      # For example, use `docs/usage/**/*.md` to publish user guides.
       documentation-files: ""
 
       # JSON array of badges to append after the built-in badges.
@@ -125,7 +128,8 @@ jobs:
 | **`update-all`**           | Update all actions and workflows, regardless of changes.                                                 | **false**    | **boolean** | `false`             |
 | **`merge-method`**         | Merge strategy for the documentation pull request: `merge`, `rebase`, or `squash`.                       | **false**    | **string**  | `rebase`            |
 |                            | Use `squash` for branches requiring signed commits and enable squash merging in the repository settings. |              |             |                     |
-| **`documentation-files`**  | List of extra documentation files to update (if any).                                                    | **false**    | **string**  | -                   |
+| **`documentation-files`**  | Extra files to include in the public documentation artifact, one glob per line.                          | **false**    | **string**  | -                   |
+|                            | For example, use `docs/usage/**/*.md` to publish user guides.                                            |              |             |                     |
 | **`extra-badges`**         | JSON array of badges to append after the built-in badges.                                                | **false**    | **string**  | -                   |
 |                            | Defaults to `.github/readme-badges.json` in the repository root. Pass `[]` to skip the file.             |              |             |                     |
 |                            | Each badge requires `label` and `url`. Set `linkUrl` to make it clickable.                               |              |             |                     |

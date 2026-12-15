@@ -14,6 +14,8 @@
 #
 # Use `<!-- workflows:start -->` and `<!-- workflows:end -->` for reusable workflows.
 # Use `<!-- actions:start -->` and `<!-- actions:end -->` to list public actions.
+# To keep a guide in the repository and exclude it from the catalog and public
+# documentation, put `# ci-dokumentor: internal` on the first line of its manifest.
 #
 # CI Dokumentor refreshes marked sections from the full repository when components
 # change, including renames and deletions. The surrounding text stays editable.
@@ -43,7 +45,9 @@ on:
         default: rebase
         type: string
       documentation-files:
-        description: "List of extra documentation files to update (if any)."
+        description: |
+          Extra files to include in the public documentation artifact, one glob per line.
+          For example, use `docs/usage/**/*.md` to publish user guides.
         required: false
         type: string
       extra-badges:
@@ -109,59 +113,36 @@ jobs:
       - id: get-documentation-files
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          EXTRA_DOCUMENTATION_FILES: ${{ inputs.documentation-files }}
+          MANIFEST_FILES: ${{ steps.get-manifest-files.outputs.paths }}
+          DOCUMENTATION_PATTERNS: |
+            README.md
+            CONTRIBUTING.md
+            .github/logo.*
+            ${{ inputs.documentation-files }}
+            !.github/workflows/_*.md
         with:
           script: |
             const path = require('node:path');
-            const fs = require('fs');
+            const fs = require('node:fs');
+            const docs = await glob.create(process.env.DOCUMENTATION_PATTERNS, { matchDirectories: false });
+            const files = new Set((await docs.glob()).map(file => path.relative(process.env.GITHUB_WORKSPACE, file)));
 
-            const allFiles = new Set(
-              [
-                './README.md',
-                './CONTRIBUTING.md',
-              ].filter(documentationPath => fs.existsSync(documentationPath))
-              .map(documentationPath => path.resolve(documentationPath))
-            );
+            // Match CI Dokumentor's catalog visibility without changing which guides it generates.
+            const isInternal = manifest =>
+              manifest.split('/').some(part => part.startsWith('_') || ['internal', 'node_modules', 'dist'].includes(part)) ||
+              /^# ci-dokumentor: internal\r?\n/.test(fs.readFileSync(manifest, 'utf8'));
 
-            // Include the repository logo alongside the generated guides.
-            const extraFiles = await glob.create(
-              ['.github/logo.*', process.env.EXTRA_DOCUMENTATION_FILES].filter(Boolean).join('\n')
-            );
-            for await (const file of extraFiles.globGenerator()) {
-              allFiles.add(file);
-            }
-
-            // Retrieve action manifests
-            const actionsGlobber = await glob.create('./actions/**/README.md');
-            for await (const file of actionsGlobber.globGenerator()) {
-              core.debug(`Found action documentation: ${file}`);
-              allFiles.add(file);
-            }
-
-            // Retrieve workflow manifests
-            const workflowsGlobber = await glob.create('./.github/workflows/*.md');
-            for await (const file of workflowsGlobber.globGenerator()) {
-              core.debug(`Found workflow documentation: ${file}`);
-              // Ignore internal workflows
-              if (file.match(/\/\.github\/workflows\/__.*\.md$/)) {
-                core.debug(`Ignoring internal workflow documentation: ${file}`);
-                continue;
+            for (const manifest of process.env.MANIFEST_FILES.split('\n').filter(Boolean)) {
+              const guide = manifest.startsWith('actions/')
+                ? path.join(path.dirname(manifest), 'README.md')
+                : manifest.replace(/\.ya?ml$/, '.md');
+              if (isInternal(manifest)) {
+                files.delete(guide);
+              } else if (fs.existsSync(guide)) {
+                files.add(guide);
               }
-              core.debug(`Including workflow documentation: ${file}`);
-              allFiles.add(file);
             }
-
-            if (allFiles.size === 0) {
-              core.warning('No documentation files found.');
-              return;
-            }
-
-            core.setOutput(
-              'paths',
-              Array.from(allFiles)
-                .map(filePath => path.relative(process.env.GITHUB_WORKSPACE, filePath))
-                .join('\n')
-            );
+            core.setOutput('paths', [...files].join('\n'));
 
       - id: changed-files
         if: ${{ inputs.update-all == false && (steps.get-documentation-files.outputs.paths || steps.get-manifest-files.outputs.paths) }}

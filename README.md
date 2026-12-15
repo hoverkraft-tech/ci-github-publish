@@ -122,9 +122,6 @@ selected action or workflow.
 
 The [release guide](docs/usage/release.md) explains how to plan and publish a release.
 
-See the [documentation index](docs/README.md) for additional guides or the
-[development guide](docs/development/action-distributions.md) for local checks.
-
 <!-- contributing:start -->
 
 ## Contributing

@@ -11,7 +11,7 @@ const {
 const { join } = require("node:path");
 const { tmpdir } = require("node:os");
 
-const { AssetManager } = require("./asset-manager");
+const { AssetManager } = require("./AssetManager");
 const { createSitePage, rewritePageLinks } = require("./page-files");
 
 function withTempDir(run) {
@@ -36,6 +36,7 @@ describe("page-files.js", () => {
 	describe("createSitePage", () => {
 		it("writes front matter, escapes Liquid tags, and copies local assets", async () => {
 			await withTempDir(async (tempDir) => {
+				// Arrange
 				const workspacePath = join(tempDir, "workspace");
 				const sitePath = join(workspacePath, "_site");
 				const docsPath = join(workspacePath, "docs");
@@ -57,6 +58,7 @@ describe("page-files.js", () => {
 
 				const assetManager = new AssetManager({ workspacePath, sitePath });
 
+				// Act
 				const createdPagePath = await createSitePage({
 					io: createIoStub(),
 					assetManager,
@@ -66,6 +68,7 @@ describe("page-files.js", () => {
 
 				const createdContent = readFileSync(createdPagePath, "utf8");
 
+				// Assert
 				assert.equal(
 					createdPagePath,
 					join(workspacePath, "_site", "docs", "guide", "index.md"),
@@ -92,6 +95,7 @@ describe("page-files.js", () => {
 
 	describe("rewritePageLinks", () => {
 		it("rewrites generated page links relative to the current page", () => {
+			// Act
 			const rewritten = rewritePageLinks({
 				content: "See [Target](docs/tests/target.md) for details.",
 				pagePath: "/workspace/_site/docs/tests/source/index.md",
@@ -100,6 +104,7 @@ describe("page-files.js", () => {
 				]),
 			});
 
+			// Assert
 			assert.equal(rewritten, "See [Target](../target) for details.");
 		});
 	});

@@ -12,6 +12,7 @@ function createLoggerStub() {
 
 describe("GitEvidenceService", () => {
 	it("collects commit and pull request evidence through GitHub APIs", async () => {
+		// Arrange
 		const calls = [];
 		const service = new GitEvidenceService(
 			new ReferenceExtractor(),
@@ -63,6 +64,7 @@ describe("GitEvidenceService", () => {
 			{ owner: "hoverkraft-tech", repo: "ci-github-publish" },
 		);
 
+		// Act
 		const evidence = await service.collect(
 			"fix(ui): correct status badge 1234567\nfeat(api): add project filters (#42)",
 			{
@@ -72,6 +74,7 @@ describe("GitEvidenceService", () => {
 			},
 		);
 
+		// Assert
 		assert.match(evidence, /Commit 1234567:/);
 		assert.match(evidence, /Pull request #42:/);
 		assert.match(evidence, /fix\(ui\): correct status badge/);
@@ -80,6 +83,7 @@ describe("GitEvidenceService", () => {
 	});
 
 	it("filters out evidence unrelated to the working directory", async () => {
+		// Arrange
 		const service = new GitEvidenceService(
 			new ReferenceExtractor(),
 			createLoggerStub(),
@@ -118,6 +122,7 @@ describe("GitEvidenceService", () => {
 			{ owner: "hoverkraft-tech", repo: "ci-github-publish" },
 		);
 
+		// Act
 		const evidence = await service.collect(
 			"fix(ui): correct status badge 1234567\nfeat(api): add project filters (#42)",
 			{
@@ -127,6 +132,7 @@ describe("GitEvidenceService", () => {
 			},
 		);
 
+		// Assert
 		assert.equal(evidence, "");
 	});
 });

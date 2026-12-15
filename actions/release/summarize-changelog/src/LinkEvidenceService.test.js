@@ -4,6 +4,7 @@ import { LinkEvidenceService } from "./LinkEvidenceService.js";
 
 describe("LinkEvidenceService", () => {
 	it("drops malformed script blocks when converting linked HTML to text", async () => {
+		// Arrange
 		const service = new LinkEvidenceService(
 			{
 				extract() {
@@ -29,10 +30,12 @@ describe("LinkEvidenceService", () => {
 			}),
 		);
 
+		// Act
 		const evidence = await service.collect(
 			"BREAKING: see https://example.com/release-notes",
 		);
 
+		// Assert
 		assert.match(evidence, /^https:\/\/example.com\/release-notes\n/);
 		assert.match(evidence, /visible summary text\./i);
 		assert.doesNotMatch(evidence, /alert\("xss"\)/);

@@ -9,7 +9,8 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Arrange - Source artifact
@@ -19,7 +20,7 @@ jobs:
           name: release-verification-${{ github.run_id }}-${{ github.run_attempt }}
           path: actions/release/verify/action.yml
           if-no-files-found: error
-      - name: Verify uploaded artifact identity and reject a different source commit
+      - name: Assert - Verify uploaded artifact identity and reject a different source commit
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           ARTIFACT_ID: ${{ steps.artifact.outputs.artifact-id }}
@@ -27,7 +28,7 @@ jobs:
         with:
           script: |
             const assert = require('node:assert/strict');
-            const { ReleaseVerification } = require('./actions/release/verify/index.js');
+            const { ReleaseVerification } = require('./actions/release/verify/ReleaseVerification.js');
             // PR artifacts identify the head commit, while context.sha identifies the test merge.
             const sourceSha = context.payload.pull_request?.head.sha ?? context.sha;
             const sourceContext = { repo: context.repo, runId: context.runId, sha: sourceSha };

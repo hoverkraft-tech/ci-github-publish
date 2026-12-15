@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { describe, it } from "node:test";
 import { compileFunction } from "node:vm";
 import { parse } from "yaml";
 // Exercise the shipped configuration action without installing sibling dependencies.
@@ -27,7 +27,7 @@ const generate = compileFunction(
 const workflow = ".github/workflows/release.yml";
 const repo = { owner: "example", repo: "project" };
 
-async function fixture(
+async function prepareConfigurationFixture(
 	t,
 	{
 		paths = "[]",
@@ -97,7 +97,8 @@ async function fixture(
 }
 
 async function plan(t, pullRequests, options) {
-	const { workspace, outputs, core, warnings } = await fixture(t, options);
+	const { workspace, outputs, core, warnings } =
+		await prepareConfigurationFixture(t, options);
 	const { configPath, marker } = prepareConfiguration({
 		configPath: outputs["config-path"],
 		workspace,
@@ -165,301 +166,386 @@ const unrelatedChanges = [
 	change(2, "feat!: change another image", "images/other/Dockerfile"),
 ];
 
-test("additional paths extend the working-directory scope and preserve its tag prefix", async (t) => {
-	const { config } = await fixture(t, {
-		paths: '[" shared/** ", "shared/**", ""]',
+describe("release/prepare - scope", () => {
+	it("additional paths extend the working-directory scope and preserve its tag prefix", async (t) => {
+		// Act
+		const { config } = await prepareConfigurationFixture(t, {
+			paths: '[" shared/** ", "shared/**", ""]',
+		});
+
+		// Assert
+		assert.deepEqual(config.categories[0], {
+			type: "pre-include",
+			when: { paths: ["shared/**", "images/widget"] },
+		});
+		assert.equal(config["tag-prefix"], "widget-");
 	});
-	assert.deepEqual(config.categories[0], {
-		type: "pre-include",
-		when: { paths: ["shared/**", "images/widget"] },
+
+	for (const paths of ["[]", '["", "  "]']) {
+		it(`empty additional paths ${paths} scope releases to the working directory`, async (t) => {
+			// Act
+			const { config } = await prepareConfigurationFixture(t, { paths });
+
+			// Assert
+			assert.deepEqual(config.categories[0].when.paths, ["images/widget"]);
+		});
+	}
+
+	it("repository releases without additional paths have no path filter", async (t) => {
+		// Act
+		const { config } = await prepareConfigurationFixture(t, {
+			paths: "[]",
+			workingDirectory: "",
+		});
+
+		// Assert
+		assert.equal(config["include-paths"], undefined);
+		assert.ok(
+			config.categories.every((category) => category.type !== "pre-include"),
+		);
 	});
-	assert.equal(config["tag-prefix"], "widget-");
-});
 
-for (const paths of ["[]", '["", "  "]']) {
-	test(`empty additional paths ${paths} scope releases to the working directory`, async (t) => {
-		const { config } = await fixture(t, { paths });
-		assert.deepEqual(config.categories[0].when.paths, ["images/widget"]);
+	it("additional paths can scope a repository release without a working directory", async (t) => {
+		// Act
+		const { config } = await prepareConfigurationFixture(t, {
+			workingDirectory: "",
+			paths: '["images/widget/**"]',
+		});
+
+		// Assert
+		assert.deepEqual(config.categories[0].when.paths, ["images/widget/**"]);
+		assert.equal(config["tag-prefix"], "");
 	});
-}
 
-test("repository releases without additional paths have no path filter", async (t) => {
-	const { config } = await fixture(t, { paths: "[]", workingDirectory: "" });
-	assert.equal(config["include-paths"], undefined);
-	assert.ok(
-		config.categories.every((category) => category.type !== "pre-include"),
-	);
-});
+	it("path filters preserve quotes and backslashes in YAML", async (t) => {
+		// Arrange
+		const paths = ['shared/"quoted"/**', "shared/escaped\\*/**"];
 
-test("additional paths can scope a repository release without a working directory", async (t) => {
-	const { config } = await fixture(t, {
-		workingDirectory: "",
-		paths: '["images/widget/**"]',
+		// Act
+		const { config } = await prepareConfigurationFixture(t, {
+			workingDirectory: "",
+			paths: JSON.stringify(paths),
+		});
+
+		// Assert
+		assert.deepEqual(config.categories[0].when.paths, paths);
 	});
-	assert.deepEqual(config.categories[0].when.paths, ["images/widget/**"]);
-	assert.equal(config["tag-prefix"], "");
-});
 
-test("path filters preserve quotes and backslashes in YAML", async (t) => {
-	const paths = ['shared/"quoted"/**', "shared/escaped\\*/**"];
-	const { config } = await fixture(t, {
-		workingDirectory: "",
-		paths: JSON.stringify(paths),
-	});
-	assert.deepEqual(config.categories[0].when.paths, paths);
-});
+	it("repository-wide releases load without warnings and include changes in any directory", async (t) => {
+		// Act
+		const result = await plan(t, unrelatedChanges, {
+			workingDirectory: "",
+			previousTag: "1.2.3",
+		});
 
-test("repository-wide releases load without warnings and include changes in any directory", async (t) => {
-	const result = await plan(t, unrelatedChanges, {
-		workingDirectory: "",
-		previousTag: "1.2.3",
-	});
-	assert.equal(result.shouldRelease, true);
-	assert.equal(result.tag, "2.0.0");
-	assert.match(result.body, /#1/);
-	assert.match(result.body, /#2/);
-});
-
-test("unrelated breaking changes produce a plan without relevant changes", async (t) => {
-	const result = await plan(t, unrelatedChanges);
-	assert.equal(result.shouldRelease, false);
-	assert.doesNotMatch(result.body, /#1|#2/);
-});
-
-for (const [title, version] of [
-	["fix: correct startup", "1.2.4"],
-	["feat: add startup option", "1.3.0"],
-	["feat!: change startup interface", "2.0.0"],
-]) {
-	test(`${title} resolves to ${version} within the working directory`, async (t) => {
-		const result = await plan(t, [
-			...unrelatedChanges,
-			change(3, title, "images/widget/Dockerfile"),
-		]);
+		// Assert
 		assert.equal(result.shouldRelease, true);
-		assert.equal(result.tag, `widget-${version}`);
-		assert.match(result.body, /#3/);
+		assert.equal(result.tag, "2.0.0");
+		assert.match(result.body, /#1/);
+		assert.match(result.body, /#2/);
+	});
+
+	it("unrelated breaking changes produce a plan without relevant changes", async (t) => {
+		// Act
+		const result = await plan(t, unrelatedChanges);
+
+		// Assert
+		assert.equal(result.shouldRelease, false);
 		assert.doesNotMatch(result.body, /#1|#2/);
 	});
-}
 
-test("additional shared paths retain changes within the working directory", async (t) => {
-	const result = await plan(
-		t,
-		[
-			change(1, "fix: update shared entrypoint", "shared/entrypoint.sh"),
-			change(2, "feat: add startup option", "images/widget/Dockerfile"),
-		],
-		{ paths: '["shared/**"]' },
-	);
-	assert.equal(result.shouldRelease, true);
-	assert.equal(result.tag, "widget-1.3.0");
-	assert.match(result.body, /#1/);
-	assert.match(result.body, /#2/);
-});
+	for (const [title, version] of [
+		["fix: correct startup", "1.2.4"],
+		["feat: add startup option", "1.3.0"],
+		["feat!: change startup interface", "2.0.0"],
+	]) {
+		it(`${title} resolves to ${version} within the working directory`, async (t) => {
+			// Act
+			const result = await plan(t, [
+				...unrelatedChanges,
+				change(3, title, "images/widget/Dockerfile"),
+			]);
 
-test("callers can include the workflow through additional paths", async (t) => {
-	const result = await plan(t, unrelatedChanges, {
-		paths: JSON.stringify([workflow]),
-	});
-	assert.equal(result.shouldRelease, true);
-	assert.equal(result.tag, "widget-2.0.0");
-	assert.match(result.body, /#1/);
-	assert.doesNotMatch(result.body, /#2/);
-});
+			// Assert
+			assert.equal(result.shouldRelease, true);
+			assert.equal(result.tag, `widget-${version}`);
+			assert.match(result.body, /#3/);
+			assert.doesNotMatch(result.body, /#1|#2/);
+		});
+	}
 
-test("changes touching both the working directory and the workflow are included", async (t) => {
-	const result = await plan(t, [
-		change(1, "fix: update image build", "images/widget/Dockerfile", workflow),
-	]);
-	assert.equal(result.shouldRelease, true);
-	assert.equal(result.tag, "widget-1.2.4");
-});
-
-for (const paths of ["{", "{}", '["images/widget/**", 1]']) {
-	test(`invalid additional-paths ${paths} fails configuration generation`, async (t) => {
-		await assert.rejects(fixture(t, { paths }), /additional-paths/);
-	});
-}
-
-for (const [title, version] of [
-	["fix: repair", "1.2.4"],
-	["feat: extend", "1.3.0"],
-	["feat!: replace", "2.0.0"],
-]) {
-	test(`partial tag overrides inherit Conventional Commit rules for ${title}`, async (t) => {
-		const result = await plan(
-			t,
-			[change(1, title, "images/widget/Dockerfile")],
-			{
-				configOverrides:
-					"tag-prefix: v\ntag-template: v$RESOLVED_VERSION\nname-template: Custom $RESOLVED_VERSION\n",
-				previousTag: "v1.2.3",
-			},
-		);
-		assert.equal(result.tag, `v${version}`);
-		assert.equal(result.name, `Custom ${version}`);
-		assert.equal(result.shouldRelease, true);
-	});
-}
-
-test("overridden presentation cannot hide no-change detection", async (t) => {
-	const result = await plan(t, unrelatedChanges, {
-		configOverrides:
-			"tag-prefix: v\ntag-template: v$RESOLVED_VERSION\ntemplate: Hidden\nno-changes-template: Hidden\n",
-		previousTag: "v1.2.3",
-	});
-	assert.equal(result.shouldRelease, false);
-});
-
-test("release notes inherit categories and compare the resolved overridden tag", async (t) => {
-	const result = await plan(
-		t,
-		[change(1, "feat: expose API", "images/widget/Dockerfile")],
-		{
-			configOverrides: '{"tag-prefix":"v","tag-template":"v$RESOLVED_VERSION"}',
-			previousTag: "v1.2.3",
-			renderNotes: true,
-		},
-	);
-	assert.equal(result.tag, "v1.3.0");
-	assert.match(result.body, /### Features/);
-	assert.match(result.body, /compare\/v1\.2\.3\.\.\.v1\.3\.0/);
-	assert.doesNotMatch(result.body, /\$RESOLVED_TAG/);
-});
-
-for (const source of ["configOverrides", "repositoryConfig"]) {
-	test(`${source} categories replace the inherited release scope and version rules`, async (t) => {
+	it("additional shared paths retain changes within the working directory", async (t) => {
+		// Act
 		const result = await plan(
 			t,
 			[
-				change(1, "feat: expose API", "images/other/Dockerfile"),
-				change(2, "feat!: change widget", "images/widget/Dockerfile"),
+				change(1, "fix: update shared entrypoint", "shared/entrypoint.sh"),
+				change(2, "feat: add startup option", "images/widget/Dockerfile"),
 			],
+			{ paths: '["shared/**"]' },
+		);
+
+		// Assert
+		assert.equal(result.shouldRelease, true);
+		assert.equal(result.tag, "widget-1.3.0");
+		assert.match(result.body, /#1/);
+		assert.match(result.body, /#2/);
+	});
+
+	it("callers can include the workflow through additional paths", async (t) => {
+		// Act
+		const result = await plan(t, unrelatedChanges, {
+			paths: JSON.stringify([workflow]),
+		});
+
+		// Assert
+		assert.equal(result.shouldRelease, true);
+		assert.equal(result.tag, "widget-2.0.0");
+		assert.match(result.body, /#1/);
+		assert.doesNotMatch(result.body, /#2/);
+	});
+
+	it("changes touching both the working directory and the workflow are included", async (t) => {
+		// Act
+		const result = await plan(t, [
+			change(
+				1,
+				"fix: update image build",
+				"images/widget/Dockerfile",
+				workflow,
+			),
+		]);
+
+		// Assert
+		assert.equal(result.shouldRelease, true);
+		assert.equal(result.tag, "widget-1.2.4");
+	});
+
+	for (const paths of ["{", "{}", '["images/widget/**", 1]']) {
+		it(`invalid additional-paths ${paths} fails configuration generation`, async (t) => {
+			await assert.rejects(
+				prepareConfigurationFixture(t, { paths }),
+				/additional-paths/,
+			);
+		});
+	}
+
+	for (const [title, version] of [
+		["fix: repair", "1.2.4"],
+		["feat: extend", "1.3.0"],
+		["feat!: replace", "2.0.0"],
+	]) {
+		it(`partial tag overrides inherit Conventional Commit rules for ${title}`, async (t) => {
+			// Act
+			const result = await plan(
+				t,
+				[change(1, title, "images/widget/Dockerfile")],
+				{
+					configOverrides:
+						"tag-prefix: v\ntag-template: v$RESOLVED_VERSION\nname-template: Custom $RESOLVED_VERSION\n",
+					previousTag: "v1.2.3",
+				},
+			);
+
+			// Assert
+			assert.equal(result.tag, `v${version}`);
+			assert.equal(result.name, `Custom ${version}`);
+			assert.equal(result.shouldRelease, true);
+		});
+	}
+
+	it("overridden presentation cannot hide no-change detection", async (t) => {
+		// Act
+		const result = await plan(t, unrelatedChanges, {
+			configOverrides:
+				"tag-prefix: v\ntag-template: v$RESOLVED_VERSION\ntemplate: Hidden\nno-changes-template: Hidden\n",
+			previousTag: "v1.2.3",
+		});
+
+		// Assert
+		assert.equal(result.shouldRelease, false);
+	});
+
+	it("release notes inherit categories and compare the resolved overridden tag", async (t) => {
+		// Act
+		const result = await plan(
+			t,
+			[change(1, "feat: expose API", "images/widget/Dockerfile")],
 			{
-				[source]: JSON.stringify({
-					categories: [
-						{ type: "pre-include", when: { paths: ["images/other/**"] } },
-						{ title: "Custom changes", "semver-increment": "minor" },
-					],
-				}),
+				configOverrides:
+					'{"tag-prefix":"v","tag-template":"v$RESOLVED_VERSION"}',
+				previousTag: "v1.2.3",
 				renderNotes: true,
 			},
 		);
-		assert.equal(result.tag, "widget-1.3.0");
-		assert.match(result.body, /### Custom changes/);
-		assert.match(result.body, /#1/);
-		assert.doesNotMatch(result.body, /#2|### Features/);
+
+		// Assert
+		assert.equal(result.tag, "v1.3.0");
+		assert.match(result.body, /### Features/);
+		assert.match(result.body, /compare\/v1\.2\.3\.\.\.v1\.3\.0/);
+		assert.doesNotMatch(result.body, /\$RESOLVED_TAG/);
 	});
-}
 
-test("a partial repository file inherits version rules and release note defaults", async (t) => {
-	const options = {
-		repositoryConfig: "tag-prefix: v\ntag-template: v$RESOLVED_VERSION\n",
-		previousTag: "v1.2.3",
-	};
-	const changes = [change(1, "feat: expose API", "images/widget/Dockerfile")];
-	const result = await plan(t, changes, options);
-	assert.equal(result.tag, "v1.3.0");
-	assert.equal(result.shouldRelease, true);
-	const notes = await plan(t, changes, { ...options, renderNotes: true });
-	assert.match(notes.body, /### Features/);
-	assert.match(notes.body, /compare\/v1\.2\.3\.\.\.v1\.3\.0/);
-});
-
-test("workflow settings override repository settings while retaining omitted fields", async (t) => {
-	const result = await plan(
-		t,
-		[change(1, "feat: expose API", "images/widget/Dockerfile")],
-		{
-			repositoryConfig:
-				"tag-prefix: repo-\ntag-template: repo-$RESOLVED_VERSION\nname-template: From file $RESOLVED_VERSION\nheader: Repository header\n",
-			configOverrides:
-				"tag-prefix: input-\ntag-template: input-$RESOLVED_VERSION\n",
-			previousTag: "input-1.2.3",
-		},
-	);
-	assert.equal(result.tag, "input-1.3.0");
-	assert.equal(result.name, "From file 1.3.0");
-	assert.equal(result.shouldRelease, true);
-});
-
-test("an empty categories list clears version rules while preserving the repository scope", async (t) => {
-	const result = await plan(
-		t,
-		[change(1, "feat: outside scope", "images/other/Dockerfile")],
-		{
-			repositoryConfig: JSON.stringify({
-				categories: [
-					{ type: "pre-include", when: { paths: ["images/widget/**"] } },
-					{ title: "Features", "semver-increment": "minor" },
-				],
-			}),
-			configOverrides: "categories: []",
-		},
-	);
-	assert.equal(result.shouldRelease, false);
-	assert.equal(result.tag, "widget-1.2.4");
-});
-
-for (const source of ["configOverrides", "repositoryConfig"]) {
-	for (const categories of [
-		[],
-		[{ title: "Custom", "semver-increment": "minor" }],
-	]) {
-		test(`${source} with ${categories.length} changelog categories preserves the directory and additional paths`, async (t) => {
+	for (const source of ["configOverrides", "repositoryConfig"]) {
+		it(`${source} categories replace the inherited release scope and version rules`, async (t) => {
+			// Act
 			const result = await plan(
 				t,
 				[
-					...unrelatedChanges,
-					change(3, "fix: repair widget", "images/widget/Dockerfile"),
-					change(4, "fix: repair shared script", "shared/build.sh"),
+					change(1, "feat: expose API", "images/other/Dockerfile"),
+					change(2, "feat!: change widget", "images/widget/Dockerfile"),
 				],
 				{
-					paths: '["shared/**"]',
-					[source]: JSON.stringify({ categories }),
+					[source]: JSON.stringify({
+						categories: [
+							{ type: "pre-include", when: { paths: ["images/other/**"] } },
+							{ title: "Custom changes", "semver-increment": "minor" },
+						],
+					}),
 					renderNotes: true,
 				},
 			);
-			assert.equal(
-				result.tag,
-				categories.length ? "widget-1.3.0" : "widget-1.2.4",
-			);
-			assert.match(result.body, /#3/);
-			assert.match(result.body, /#4/);
-			assert.doesNotMatch(result.body, /#1|#2|### Features/);
+
+			// Assert
+			assert.equal(result.tag, "widget-1.3.0");
+			assert.match(result.body, /### Custom changes/);
+			assert.match(result.body, /#1/);
+			assert.doesNotMatch(result.body, /#2|### Features/);
 		});
 	}
-}
 
-test("category overrides retain an explicit repository pre-include filter", async (t) => {
-	const result = await plan(
-		t,
-		[
-			change(1, "feat!: outside repository scope", "images/widget/Dockerfile"),
-			change(2, "fix: inside repository scope", "images/other/Dockerfile"),
-		],
-		{
-			repositoryConfig: JSON.stringify({
-				categories: [
-					{ type: "pre-include", when: { paths: ["images/other/**"] } },
-				],
-			}),
-			configOverrides:
-				'categories: [{title: "Custom", semver-increment: minor}]',
-			renderNotes: true,
-		},
-	);
-	assert.equal(result.tag, "widget-1.3.0");
-	assert.match(result.body, /#2/);
-	assert.doesNotMatch(result.body, /#1/);
-});
+	it("a partial repository file inherits version rules and release note defaults", async (t) => {
+		// Arrange
+		const options = {
+			repositoryConfig: "tag-prefix: v\ntag-template: v$RESOLVED_VERSION\n",
+			previousTag: "v1.2.3",
+		};
+		const changes = [change(1, "feat: expose API", "images/widget/Dockerfile")];
 
-test("an unconditional pre-include explicitly enables repository-wide changes", async (t) => {
-	const result = await plan(t, unrelatedChanges, {
-		configOverrides: "categories: [{type: pre-include}]",
+		// Act
+		const result = await plan(t, changes, options);
+
+		// Assert
+		assert.equal(result.tag, "v1.3.0");
+		assert.equal(result.shouldRelease, true);
+		const notes = await plan(t, changes, { ...options, renderNotes: true });
+		assert.match(notes.body, /### Features/);
+		assert.match(notes.body, /compare\/v1\.2\.3\.\.\.v1\.3\.0/);
 	});
-	assert.equal(result.shouldRelease, true);
-	assert.match(result.body, /#1/);
-	assert.match(result.body, /#2/);
+
+	it("workflow settings override repository settings while retaining omitted fields", async (t) => {
+		// Act
+		const result = await plan(
+			t,
+			[change(1, "feat: expose API", "images/widget/Dockerfile")],
+			{
+				repositoryConfig:
+					"tag-prefix: repo-\ntag-template: repo-$RESOLVED_VERSION\nname-template: From file $RESOLVED_VERSION\nheader: Repository header\n",
+				configOverrides:
+					"tag-prefix: input-\ntag-template: input-$RESOLVED_VERSION\n",
+				previousTag: "input-1.2.3",
+			},
+		);
+
+		// Assert
+		assert.equal(result.tag, "input-1.3.0");
+		assert.equal(result.name, "From file 1.3.0");
+		assert.equal(result.shouldRelease, true);
+	});
+
+	it("an empty categories list clears version rules while preserving the repository scope", async (t) => {
+		// Act
+		const result = await plan(
+			t,
+			[change(1, "feat: outside scope", "images/other/Dockerfile")],
+			{
+				repositoryConfig: JSON.stringify({
+					categories: [
+						{ type: "pre-include", when: { paths: ["images/widget/**"] } },
+						{ title: "Features", "semver-increment": "minor" },
+					],
+				}),
+				configOverrides: "categories: []",
+			},
+		);
+
+		// Assert
+		assert.equal(result.shouldRelease, false);
+		assert.equal(result.tag, "widget-1.2.4");
+	});
+
+	for (const source of ["configOverrides", "repositoryConfig"]) {
+		for (const categories of [
+			[],
+			[{ title: "Custom", "semver-increment": "minor" }],
+		]) {
+			it(`${source} with ${categories.length} changelog categories preserves the directory and additional paths`, async (t) => {
+				// Act
+				const result = await plan(
+					t,
+					[
+						...unrelatedChanges,
+						change(3, "fix: repair widget", "images/widget/Dockerfile"),
+						change(4, "fix: repair shared script", "shared/build.sh"),
+					],
+					{
+						paths: '["shared/**"]',
+						[source]: JSON.stringify({ categories }),
+						renderNotes: true,
+					},
+				);
+
+				// Assert
+				assert.equal(
+					result.tag,
+					categories.length ? "widget-1.3.0" : "widget-1.2.4",
+				);
+				assert.match(result.body, /#3/);
+				assert.match(result.body, /#4/);
+				assert.doesNotMatch(result.body, /#1|#2|### Features/);
+			});
+		}
+	}
+
+	it("category overrides retain an explicit repository pre-include filter", async (t) => {
+		// Act
+		const result = await plan(
+			t,
+			[
+				change(
+					1,
+					"feat!: outside repository scope",
+					"images/widget/Dockerfile",
+				),
+				change(2, "fix: inside repository scope", "images/other/Dockerfile"),
+			],
+			{
+				repositoryConfig: JSON.stringify({
+					categories: [
+						{ type: "pre-include", when: { paths: ["images/other/**"] } },
+					],
+				}),
+				configOverrides:
+					'categories: [{title: "Custom", semver-increment: minor}]',
+				renderNotes: true,
+			},
+		);
+
+		// Assert
+		assert.equal(result.tag, "widget-1.3.0");
+		assert.match(result.body, /#2/);
+		assert.doesNotMatch(result.body, /#1/);
+	});
+
+	it("an unconditional pre-include explicitly enables repository-wide changes", async (t) => {
+		// Act
+		const result = await plan(t, unrelatedChanges, {
+			configOverrides: "categories: [{type: pre-include}]",
+		});
+
+		// Assert
+		assert.equal(result.shouldRelease, true);
+		assert.match(result.body, /#1/);
+		assert.match(result.body, /#2/);
+	});
 });

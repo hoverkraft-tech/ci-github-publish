@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { describe, it } from "node:test";
 import { draftRelease, loadConfig } from "release-drafter";
 import { ReleaseHistoryAdapter } from "./ReleaseHistoryAdapter.js";
 
@@ -89,112 +89,160 @@ function release(tagName, overrides = {}) {
 	};
 }
 
-test("repository planning compares against the repository release despite newer image releases", async (t) => {
-	const { run, calls } = await fixture(t, {
-		releases: [
-			release("tool-9.0.0", { createdAt: "2026-03-01T00:00:00Z" }),
-			release("1.2.0"),
+describe("ReleaseHistoryAdapter", () => {
+	it("repository planning compares against the repository release despite newer image releases", async (t) => {
+		// Arrange
+		const { run, calls } = await fixture(t, {
+			releases: [
+				release("tool-9.0.0", { createdAt: "2026-03-01T00:00:00Z" }),
+				release("1.2.0"),
+				release("other-1.2.0"),
+			],
+		});
+
+		// Act
+		const result = await run();
+
+		// Assert
+		assert.equal(result.releasePayload.tag, "1.3.0");
+		assert.match(result.releasePayload.body, /^1.2.0\n/);
+		assert.deepEqual(calls.comparisons, [
+			{ baseRef: "refs/tags/1.2.0", headRef: "tested-commit" },
+		]);
+		assert.deepEqual(calls.writes, []);
+	});
+
+	it("image planning uses only releases within its prefix", async (t) => {
+		// Arrange
+		const { run, calls } = await fixture(t, {
+			prefix: "tool-",
+			releases: [
+				release("9.0.0"),
+				release("tool-2.1.0"),
+				release("tool-debug-8.0.0"),
+				release("other-8.0.0"),
+			],
+		});
+
+		// Act
+		const result = (await run()).releasePayload.tag;
+
+		// Assert
+		assert.equal(result, "tool-2.2.0");
+		assert.equal(calls.comparisons[0].baseRef, "refs/tags/tool-2.1.0");
+	});
+
+	it("repository drafting preserves unrelated image drafts", async (t) => {
+		// Arrange
+		const { run, calls } = await fixture(t, {
+			releases: [release("tool-9.1.0", { draft: true }), release("1.2.0")],
+		});
+
+		// Act
+		await run(false);
+
+		// Assert
+		assert.equal(calls.writes.length, 1);
+		assert.equal(calls.writes[0].kind, "create");
+		assert.equal(calls.writes[0].payload.tag, "1.3.0");
+		assert.equal(calls.writes[0].payload.draft, true);
+		assert.equal(calls.writes[0].payload.targetCommitish, "tested-commit");
+	});
+
+	it("draft reruns update only the matching repository draft", async (t) => {
+		// Arrange
+		const { run, calls } = await fixture(t, {
+			releases: [
+				release("tool-9.1.0", { draft: true }),
+				release("1.3.0", { draft: true }),
+				release("1.2.0"),
+			],
+		});
+
+		// Act
+		await run(false);
+
+		// Assert
+		assert.equal(calls.writes[0].kind, "update");
+		assert.equal(calls.writes[0].release.tagName, "1.3.0");
+	});
+
+	it("unchanged repository notes retain the repository comparison base", async (t) => {
+		// Arrange
+		const { run } = await fixture(t, {
+			changes: false,
+			releases: [release("tool-9.0.0"), release("1.2.0")],
+		});
+
+		// Act
+		const result = (await run()).releasePayload.body;
+
+		// Assert
+		assert.equal(result, "1.2.0\nNo changes");
+	});
+
+	it("first repository release does not inherit an image version", async (t) => {
+		// Arrange
+		const { run, calls } = await fixture(t, {
+			releases: [release("tool-9.0.0")],
+		});
+
+		// Act
+		const result = await run();
+
+		// Assert
+		assert.equal(result.releasePayload.tag, "0.0.1");
+		assert.deepEqual(calls.comparisons, []);
+	});
+
+	it("SemVer prereleases and build metadata remain in their configured history", async () => {
+		// Arrange
+		const releases = [
+			release("tool-1.2.0-rc.1"),
+			release("tool-1.2.0+build.1"),
+			release("tool-01.2.0"),
 			release("other-1.2.0"),
-		],
+		];
+
+		const adapter = new ReleaseHistoryAdapter(
+			{ listReleases: async () => releases },
+			"tool-",
+		);
+
+		// Act
+		const actual = await adapter.listReleases({ repository });
+
+		// Assert
+		assert.deepEqual(actual, releases.slice(0, 2));
 	});
-	const result = await run();
-	assert.equal(result.releasePayload.tag, "1.3.0");
-	assert.match(result.releasePayload.body, /^1.2.0\n/);
-	assert.deepEqual(calls.comparisons, [
-		{ baseRef: "refs/tags/1.2.0", headRef: "tested-commit" },
-	]);
-	assert.deepEqual(calls.writes, []);
-});
 
-test("image planning uses only releases within its prefix", async (t) => {
-	const { run, calls } = await fixture(t, {
-		prefix: "tool-",
-		releases: [
-			release("9.0.0"),
-			release("tool-2.1.0"),
-			release("tool-debug-8.0.0"),
-			release("other-8.0.0"),
-		],
+	it("custom version configurations without an explicit prefix retain their history", async () => {
+		// Arrange
+		const releases = [release("stable"), release("build-2026")];
+
+		const adapter = new ReleaseHistoryAdapter({
+			listReleases: async () => releases,
+		});
+
+		// Act
+		const actual = await adapter.listReleases({ repository });
+
+		// Assert
+		assert.equal(actual, releases);
 	});
-	assert.equal((await run()).releasePayload.tag, "tool-2.2.0");
-	assert.equal(calls.comparisons[0].baseRef, "refs/tags/tool-2.1.0");
-});
 
-test("repository drafting preserves unrelated image drafts", async (t) => {
-	const { run, calls } = await fixture(t, {
-		releases: [release("tool-9.1.0", { draft: true }), release("1.2.0")],
-	});
-	await run(false);
-	assert.equal(calls.writes.length, 1);
-	assert.equal(calls.writes[0].kind, "create");
-	assert.equal(calls.writes[0].payload.tag, "1.3.0");
-	assert.equal(calls.writes[0].payload.draft, true);
-	assert.equal(calls.writes[0].payload.targetCommitish, "tested-commit");
-});
-
-test("draft reruns update only the matching repository draft", async (t) => {
-	const { run, calls } = await fixture(t, {
-		releases: [
-			release("tool-9.1.0", { draft: true }),
-			release("1.3.0", { draft: true }),
-			release("1.2.0"),
-		],
-	});
-	await run(false);
-	assert.equal(calls.writes[0].kind, "update");
-	assert.equal(calls.writes[0].release.tagName, "1.3.0");
-});
-
-test("unchanged repository notes retain the repository comparison base", async (t) => {
-	const { run } = await fixture(t, {
-		changes: false,
-		releases: [release("tool-9.0.0"), release("1.2.0")],
-	});
-	assert.equal((await run()).releasePayload.body, "1.2.0\nNo changes");
-});
-
-test("first repository release does not inherit an image version", async (t) => {
-	const { run, calls } = await fixture(t, {
-		releases: [release("tool-9.0.0")],
-	});
-	const result = await run();
-	assert.equal(result.releasePayload.tag, "0.0.1");
-	assert.deepEqual(calls.comparisons, []);
-});
-
-test("SemVer prereleases and build metadata remain in their configured history", async () => {
-	const releases = [
-		release("tool-1.2.0-rc.1"),
-		release("tool-1.2.0+build.1"),
-		release("tool-01.2.0"),
-		release("other-1.2.0"),
-	];
-	const adapter = new ReleaseHistoryAdapter(
-		{ listReleases: async () => releases },
-		"tool-",
-	);
-	assert.deepEqual(
-		await adapter.listReleases({ repository }),
-		releases.slice(0, 2),
-	);
-});
-
-test("custom version configurations without an explicit prefix retain their history", async () => {
-	const releases = [release("stable"), release("build-2026")];
-	const adapter = new ReleaseHistoryAdapter({
-		listReleases: async () => releases,
-	});
-	assert.equal(await adapter.listReleases({ repository }), releases);
-});
-
-test("release discovery errors propagate without writes", async () => {
-	const adapter = new ReleaseHistoryAdapter(
-		{
-			listReleases: async () => {
-				throw new Error("Forbidden");
+	it("release discovery errors propagate without writes", async () => {
+		// Arrange
+		const adapter = new ReleaseHistoryAdapter(
+			{
+				listReleases: async () => {
+					throw new Error("Forbidden");
+				},
 			},
-		},
-		"",
-	);
-	await assert.rejects(adapter.listReleases({ repository }), /Forbidden/);
+			"",
+		);
+
+		// Act and assert
+		await assert.rejects(adapter.listReleases({ repository }), /Forbidden/);
+	});
 });

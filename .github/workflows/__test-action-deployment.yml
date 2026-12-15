@@ -18,16 +18,18 @@ jobs:
       deployments: write
       pull-requests: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arrange - Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - id: create-deployment
+      - name: Act - Create a deployment
+        id: create-deployment
         uses: $/actions/deployment/create
         with:
           environment: "review-apps"
 
-      - name: Check create outputs
+      - name: Assert - Check create outputs
         env:
           DEPLOYMENT_ID: ${{ steps.create-deployment.outputs.deployment-id }}
         run: |
@@ -36,13 +38,14 @@ jobs:
             exit 1
           fi
 
-      - id: get-deployment
+      - name: Act - Read the deployment
+        id: get-deployment
         uses: $/actions/deployment/read
         with:
           deployment-id: ${{ steps.create-deployment.outputs.deployment-id }}
           repository: ${{ github.event.repository.name }}
 
-      - name: Check get outputs
+      - name: Assert - Check get outputs
         env:
           ENVIRONMENT: ${{ steps.get-deployment.outputs.environment }}
           URL: ${{ steps.get-deployment.outputs.url }}
@@ -62,25 +65,28 @@ jobs:
             exit 1
           fi
 
-      - id: update-deployment
+      - name: Act - Update the deployment status
+        id: update-deployment
         uses: $/actions/deployment/update
         with:
           deployment-id: ${{ steps.create-deployment.outputs.deployment-id }}
           state: "in_progress"
 
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      - name: Arrange - Create a token for deployment cleanup
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: generate-token
         with:
           client-id: ${{ vars.CI_BOT_APP_CLIENT_ID }}
           private-key: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }} # zizmor: ignore[secrets-outside-env] reusable workflow token override is intentional
           permission-administration: write
 
-      - id: delete-deployment
+      - name: Act - Delete the deployment
+        id: delete-deployment
         uses: $/actions/deployment/delete
         with:
           token: ${{ steps.generate-token.outputs.token }}
 
-      - name: Check delete outputs
+      - name: Assert - Check delete outputs
         env:
           DEPLOYMENT_IDS: ${{ steps.delete-deployment.outputs.deployment-ids }}
         run: |

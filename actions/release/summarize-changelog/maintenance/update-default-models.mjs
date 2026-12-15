@@ -14,7 +14,7 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import {
 	computeDefaultModels,
 	serializeDefaultModels,
-} from "./selectDefaultModels.js";
+} from "./select-default-models.js";
 
 const MODELS_DEV_URL = "https://models.dev/api.json";
 const FETCH_TIMEOUT_MS = 30_000;

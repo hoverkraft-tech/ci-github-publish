@@ -6,9 +6,9 @@ const {
 	createSitePage,
 	rewritePageLinks,
 } = require("./page-files");
-const { AssetManager, toPosixPath } = require("./asset-manager");
-const { SiteFileManager } = require("./site-file-manager");
-const { WorkspacePathResolver } = require("./workspace-path-resolver");
+const { AssetManager, toPosixPath } = require("./AssetManager");
+const { SiteFileManager } = require("./SiteFileManager");
+const { WorkspacePathResolver } = require("./WorkspacePathResolver");
 const DEFAULT_THEME = "jekyll-theme-cayman";
 module.exports = async function prepareSite({ core, inputs, io, glob }) {
 	const workspacePath = resolveWorkspace();

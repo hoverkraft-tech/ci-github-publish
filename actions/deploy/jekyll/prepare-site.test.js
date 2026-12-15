@@ -71,6 +71,7 @@ describe("prepare-site.js", () => {
 	describe("prepareSite", () => {
 		it("creates the site, rewrites links, copies assets, and sets outputs", async () => {
 			await withTempDir(async (tempDir) => {
+				// Arrange
 				const workspacePath = join(tempDir, "workspace");
 				const docsPath = join(workspacePath, "docs", "tests");
 				const imagesPath = join(workspacePath, "images");
@@ -99,6 +100,7 @@ describe("prepare-site.js", () => {
 
 				const core = createCoreStub();
 
+				// Act
 				try {
 					await prepareSite({
 						core,
@@ -131,6 +133,7 @@ describe("prepare-site.js", () => {
 					"utf8",
 				);
 
+				// Assert
 				assert.equal(core.calls.outputs["jekyll-source"], "custom-site");
 				assert.equal(core.calls.outputs["jekyll-destination"], "public-build");
 				assert.match(configContent, /remote_theme: acme\/theme/);

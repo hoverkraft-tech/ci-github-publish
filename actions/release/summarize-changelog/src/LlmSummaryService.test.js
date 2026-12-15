@@ -4,6 +4,7 @@ import { LlmSummaryService } from "./LlmSummaryService.js";
 
 describe("LlmSummaryService", () => {
 	it("preserves initChatModel baseUrl config and populates OpenAI configuration.baseURL", async () => {
+		// Arrange
 		const initCalls = [];
 		const service = new LlmSummaryService(undefined, async (model, config) => {
 			initCalls.push({ model, config });
@@ -20,6 +21,7 @@ describe("LlmSummaryService", () => {
 			};
 		});
 
+		// Act
 		const summary = await service.generate(
 			{
 				llmProvider: "openai",
@@ -33,6 +35,7 @@ describe("LlmSummaryService", () => {
 			"Summarize this changelog",
 		);
 
+		// Assert
 		assert.deepEqual(initCalls, [
 			{
 				model: "openai:gpt-5.4",
@@ -52,6 +55,7 @@ describe("LlmSummaryService", () => {
 	});
 
 	it("fails when the model response is not valid JSON", async () => {
+		// Arrange
 		const service = new LlmSummaryService(undefined, async () => ({
 			async invoke() {
 				return {
@@ -60,6 +64,7 @@ describe("LlmSummaryService", () => {
 			},
 		}));
 
+		// Act and assert
 		await assert.rejects(
 			() =>
 				service.generate(

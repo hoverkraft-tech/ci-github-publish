@@ -10,7 +10,7 @@ const {
 const { join } = require("node:path");
 const { tmpdir } = require("node:os");
 
-const { AssetManager } = require("./asset-manager");
+const { AssetManager } = require("./AssetManager");
 
 function withTempDir(run) {
 	const tempDir = mkdtempSync(join(tmpdir(), "jekyll-asset-manager-"));
@@ -22,10 +22,11 @@ function withTempDir(run) {
 		});
 }
 
-describe("asset-manager.js", () => {
+describe("AssetManager", () => {
 	describe("AssetManager.copyAssetFromWorkspace", () => {
 		it("copies a local asset once and returns its public path", async () => {
 			await withTempDir(async (tempDir) => {
+				// Arrange
 				const workspacePath = join(tempDir, "workspace");
 				const sitePath = join(workspacePath, "_site");
 				const assetPath = join(workspacePath, "images", "logo.svg");
@@ -36,9 +37,11 @@ describe("asset-manager.js", () => {
 
 				const assetManager = new AssetManager({ workspacePath, sitePath });
 
+				// Act
 				const firstPublicPath = assetManager.copyAssetFromWorkspace(assetPath);
 				const secondPublicPath = assetManager.copyAssetFromWorkspace(assetPath);
 
+				// Assert
 				assert.equal(
 					firstPublicPath,
 					"{{site.baseurl}}/assets/images/logo.svg",
@@ -55,6 +58,7 @@ describe("asset-manager.js", () => {
 	describe("AssetManager.rewriteContent", () => {
 		it("rewrites local markdown, html, and srcset asset references", async () => {
 			await withTempDir(async (tempDir) => {
+				// Arrange
 				const workspacePath = join(tempDir, "workspace");
 				const sitePath = join(workspacePath, "_site");
 				const docsPath = join(workspacePath, "docs");
@@ -78,12 +82,14 @@ describe("asset-manager.js", () => {
 					"![Remote](https://example.com/logo.png)",
 				].join("\n");
 
+				// Act
 				const rewritten = assetManager.rewriteContent({
 					pageFilePath,
 					pagePath,
 					content,
 				});
 
+				// Assert
 				assert.match(
 					rewritten,
 					/\{\{site\.baseurl}}\/assets\/docs\/images\/diagram\.png/,

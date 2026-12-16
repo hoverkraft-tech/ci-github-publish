@@ -21,11 +21,13 @@
 
 <!-- badges:end -->
 
+<!-- overview:start -->
+
 ## Overview
 
-This repository provides opinionated GitHub Actions and reusable workflows for
-managing software releases and deployments. It covers release planning and
-publication, deployment tracking and checks on live applications and static sites.
+Opinionated GitHub Actions and workflows for streamlined release, deployment, and publishing.
+
+<!-- overview:end -->
 
 ## Prerequisites
 

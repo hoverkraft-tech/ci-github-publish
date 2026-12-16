@@ -66,7 +66,7 @@ on:
 permissions: {}
 jobs:
   clean-deploy:
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/clean-deploy.yml@0356683c97af2d1f155f77a9578ad92a3ae35316 # 3.1.5
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/clean-deploy.yml@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
     permissions:
       actions: read
       deployments: write
@@ -185,7 +185,7 @@ permissions:
 
 jobs:
   clean-deploy:
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/clean-deploy.yml@0356683c97af2d1f155f77a9578ad92a3ae35316 # 3.1.5
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/clean-deploy.yml@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
     with:
       clean-deploy-parameters: |
         { "repository": "${{ github.repository_owner }}/argocd-app-of-apps" }

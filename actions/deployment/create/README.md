@@ -51,7 +51,7 @@ permissions:
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/deployment/create@0356683c97af2d1f155f77a9578ad92a3ae35316 # 3.1.5
+- uses: hoverkraft-tech/ci-github-publish/actions/deployment/create@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
   with:
     # The environment to deploy to
     # This input is required.

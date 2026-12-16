@@ -41,7 +41,7 @@ Action to run Jampack post-processing tool on given static assets.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/deploy/jampack@0356683c97af2d1f155f77a9578ad92a3ae35316 # 3.1.5
+- uses: hoverkraft-tech/ci-github-publish/actions/deploy/jampack@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
   with:
     # Path of the directory containing the static assets.
     # This input is required.

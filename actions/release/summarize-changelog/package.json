@@ -13,11 +13,11 @@
 		"node": ">=24.0.0"
 	},
 	"dependencies": {
-		"@langchain/anthropic": "1.6.8",
-		"@langchain/deepseek": "1.1.28",
+		"@langchain/anthropic": "1.6.9",
+		"@langchain/deepseek": "1.1.30",
 		"@langchain/google-genai": "2.3.9",
-		"@langchain/openai": "1.8.7",
-		"@langchain/xai": "1.5.9",
+		"@langchain/openai": "1.8.8",
+		"@langchain/xai": "1.5.10",
 		"html-to-text": "^10.0.1",
 		"langchain": "1.6.11"
 	}

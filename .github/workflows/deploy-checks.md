@@ -60,7 +60,7 @@ on:
 permissions: {}
 jobs:
   deploy-checks:
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/deploy-checks.yml@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/deploy-checks.yml@382c41eadb7568dc1c34d82a291cac23b4db286b # 3.1.7
     permissions:
       contents: read
     with:

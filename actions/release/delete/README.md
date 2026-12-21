@@ -41,7 +41,7 @@ Delete an existing GitHub release for a tag, with optional draft-only cleanup be
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/release/delete@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
+- uses: hoverkraft-tech/ci-github-publish/actions/release/delete@382c41eadb7568dc1c34d82a291cac23b4db286b # 3.1.7
   with:
     # Existing tag name of the GitHub release to delete
     # This input is required.

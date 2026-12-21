@@ -74,7 +74,7 @@ on:
 permissions: {}
 jobs:
   finish-deploy-argocd-app-of-apps:
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/finish-deploy-argocd-app-of-apps.yml@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/finish-deploy-argocd-app-of-apps.yml@382c41eadb7568dc1c34d82a291cac23b4db286b # 3.1.7
     permissions:
       actions: read
       contents: read

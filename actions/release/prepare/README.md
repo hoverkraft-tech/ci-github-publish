@@ -41,7 +41,7 @@ Use release/plan for change detection and release/create to create or publish re
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/release/prepare@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
+- uses: hoverkraft-tech/ci-github-publish/actions/release/prepare@382c41eadb7568dc1c34d82a291cac23b4db286b # 3.1.7
   with:
     # Release Drafter configuration target, relative to .github, including file: targets.
     # This input is required.

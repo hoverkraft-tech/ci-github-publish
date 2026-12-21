@@ -43,7 +43,8 @@ through `publish-ci-reports.yml`. A separate completion gate checks producer and
 publication outcomes. The checks workflow exposes all job results automatically.
 
 Every package in the native matrix calls the generic Node.js
-`continuous-integration.yml`. Bundled packages request the ordinary build artifact
+`continuous-integration.yml`. Set `coverage: true` on entries that test JavaScript
+source files. Bundled packages request the ordinary build artifact
 with `build: '{"artifact":"dist"}'`. Package scripts define build, lint and tests;
 repository security checks run once. Dedicated action integration workflows
 exercise the committed bundles through their public action interfaces.

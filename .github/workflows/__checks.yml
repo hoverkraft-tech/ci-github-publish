@@ -22,15 +22,22 @@ jobs:
       matrix:
         include:
           - directory: actions/check/url-ping
+            coverage: true
           - directory: actions/deploy/jampack
           - directory: actions/deploy/jekyll
+            coverage: true
           - directory: actions/release/plan
+            coverage: true
           - directory: actions/release/summarize-changelog
+            coverage: true
           - directory: actions/release/verify
+            coverage: true
           - directory: actions/release/get-configuration
             build: '{"artifact":"dist"}'
+            coverage: true
           - directory: actions/release/prepare
             build: '{"artifact":"dist"}'
+            coverage: true
     uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@8f4aec59f27feb40a346096045a35165589ac67f # 5.0.1
     permissions:
       actions: read
@@ -42,7 +49,7 @@ jobs:
       build: ${{ matrix.build || 'auto' }}
       code-ql: ${{ strategy.job-index == 0 && '{"languages":"javascript-typescript","config-file":".github/codeql/config.yml"}' || '' }}
       dependency-review: ${{ strategy.job-index == 0 }}
-      test: ${{ matrix.directory == 'actions/deploy/jampack' && '{"coverage":false}' || 'auto' }}
+      test: ${{ matrix.coverage && 'auto' || '{"coverage":false}' }}
 
   distributions:
     needs: continuous-integration

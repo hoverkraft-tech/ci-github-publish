@@ -1,9 +1,9 @@
-export const id = 966;
-export const ids = [966,880];
-export const modules = {
+export const __webpack_esm_id__ = 966;
+export const __webpack_esm_ids__ = [880,966];
+export const __webpack_esm_modules__ = {
 
-/***/ 3966:
-/***/ ((module, __unused_webpack_exports, __webpack_require__) => {
+/***/ 3966
+(module, __unused_webpack_exports, __webpack_require__) {
 
 const {
   LIMITER_TYPES,
@@ -366,10 +366,10 @@ ExpressBruteFlexible.instanceCount = 0;
 module.exports = ExpressBruteFlexible;
 
 
-/***/ }),
+/***/ },
 
-/***/ 3880:
-/***/ ((module) => {
+/***/ 3880
+(module) {
 
 const LIMITER_TYPES = {
   MEMORY: 'memory',
@@ -394,6 +394,6 @@ module.exports = {
 };
 
 
-/***/ })
+/***/ }
 
 };

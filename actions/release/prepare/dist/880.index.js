@@ -1,9 +1,9 @@
-export const id = 880;
-export const ids = [880];
-export const modules = {
+export const __webpack_esm_id__ = 880;
+export const __webpack_esm_ids__ = [880];
+export const __webpack_esm_modules__ = {
 
-/***/ 3880:
-/***/ ((module) => {
+/***/ 3880
+(module) {
 
 const LIMITER_TYPES = {
   MEMORY: 'memory',
@@ -28,6 +28,6 @@ module.exports = {
 };
 
 
-/***/ })
+/***/ }
 
 };

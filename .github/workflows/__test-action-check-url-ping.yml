@@ -18,7 +18,7 @@ jobs:
       contents: read
     services:
       mock-server:
-        image: wiremock/wiremock:3.13.1@sha256:d61e7720f89483fdef5366843b58d1dfd06bcce5828179c9f2f54de5c28354b0
+        image: wiremock/wiremock:3.13.2@sha256:0d4ecb3e4dc8213fd7a4d37d6a78f6e6b553a6d2e15bd51b0999781282ac61b3
         ports:
           - 1080:8080
     steps:

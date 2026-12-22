@@ -76,7 +76,7 @@ runs:
 
     - id: download-release-artifact
       if: inputs.release-artifact-id != ''
-      uses: hoverkraft-tech/ci-github-common/actions/download-artifact@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+      uses: hoverkraft-tech/ci-github-common/actions/download-artifact@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
       with:
         artifact-ids: ${{ inputs.release-artifact-id }}
         path: ${{ runner.temp }}/release-update-assets

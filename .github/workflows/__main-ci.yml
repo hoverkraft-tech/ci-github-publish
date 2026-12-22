@@ -46,9 +46,8 @@ jobs:
   sync-docs:
     needs: release
     if: needs.release.outputs.artifact-id
-    uses: hoverkraft-tech/public-docs/.github/workflows/sync-docs-dispatcher.yml@d626fd35d8ee0b8edc15def6ece6aa010993d722 # 0.5.1
-    permissions:
-      contents: read
+    uses: hoverkraft-tech/public-docs/.github/workflows/sync-docs-dispatcher.yml@763e7f52d85fc6833403b75413e9ea5814b181b1 # 0.6.0
+    permissions: {}
     with:
       artifact-id: ${{ needs.release.outputs.artifact-id }}
       github-app-client-id: ${{ vars.CI_BOT_APP_CLIENT_ID }}

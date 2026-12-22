@@ -216,7 +216,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/checkout@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+      - uses: hoverkraft-tech/ci-github-common/actions/checkout@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
         if: inputs.tag == ''
         with:
           fetch-depth: 0
@@ -229,7 +229,7 @@ jobs:
 
       - id: get-issue-number
         if: inputs.tag == '' && github.event_name == 'issue_comment'
-        uses: hoverkraft-tech/ci-github-common/actions/get-issue-number@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/get-issue-number@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
 
       - id: get-tag
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -347,7 +347,7 @@ jobs:
   build-oci-images:
     name: Build OCI images
     needs: prepare-deploy
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-build-images.yml@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-build-images.yml@ff181abf3a77f2842ca486eace7fea4defb8f335 # 5.0.2
     permissions:
       attestations: write
       contents: read
@@ -385,7 +385,7 @@ jobs:
       chart-values: ${{ steps.set-chart-values.outputs.chart-values }}
       deploy-values: ${{ steps.set-chart-values.outputs.deploy-values }}
     steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/checkout@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+      - uses: hoverkraft-tech/ci-github-common/actions/checkout@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
 
       - id: set-chart-values
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -479,7 +479,7 @@ jobs:
   validate-chart:
     name: Validate chart
     needs: [prepare-deploy, prepare-chart]
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/helm-chart-ci.yml@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/helm-chart-ci.yml@ff181abf3a77f2842ca486eace7fea4defb8f335 # 5.0.2
     permissions:
       contents: read
       packages: read
@@ -512,7 +512,7 @@ jobs:
     steps:
       - name: Publish and sign unchanged archive
         id: release
-        uses: hoverkraft-tech/ci-github-container/actions/helm/release-chart@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+        uses: hoverkraft-tech/ci-github-container/actions/helm/release-chart@ff181abf3a77f2842ca486eace7fea4defb8f335 # 5.0.2
         with:
           artifact-id: ${{ needs.validate-chart.outputs.artifact-id }}
           archive-name: ${{ needs.validate-chart.outputs.archive-name }}
@@ -610,7 +610,7 @@ jobs:
             core.setOutput("deploy-values", JSON.stringify(deployValues));
 
       # jscpd:ignore-start
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         if: inputs.github-app-client-id
         id: generate-token
         with:

@@ -143,7 +143,7 @@ jobs:
             core.setOutput("initiated-by", initiatedBy);
 
       - id: chart-variables
-        uses: hoverkraft-tech/ci-github-container/actions/helm/parse-chart-uri@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+        uses: hoverkraft-tech/ci-github-container/actions/helm/parse-chart-uri@ff181abf3a77f2842ca486eace7fea4defb8f335 # 5.0.2
         with:
           uri: ${{ steps.check-client-payload.outputs.chart }}
 
@@ -152,7 +152,7 @@ jobs:
           persist-credentials: false
 
       - id: slugify-namespace
-        uses: hoverkraft-tech/ci-github-common/actions/slugify@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/slugify@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
         with:
           value: ${{ format('{0}-{1}', steps.check-client-payload.outputs.repository, steps.check-client-payload.outputs.environment) }}
 
@@ -217,7 +217,7 @@ jobs:
           initiated-by: ${{ steps.check-client-payload.outputs.initiated-by }}
 
       # jscpd:ignore-start
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         if: inputs.github-app-client-id
         id: generate-token
         with:
@@ -227,7 +227,7 @@ jobs:
           permission-pull-requests: write
       # jscpd:ignore-end
 
-      - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+      - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
         with:
           github-token: ${{ steps.generate-token.outputs.token || secrets.github-token || github.token }} # zizmor: ignore[secrets-outside-env] reusable workflow token override is intentional
           branch: feat/deploy-${{ steps.slugify-namespace.outputs.result }}

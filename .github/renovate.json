@@ -4,23 +4,47 @@
 	"gitIgnoredAuthors": [
 		"128996893+hoverkraft-bot[bot]@users.noreply.github.com"
 	],
-	"enabledManagers": ["github-actions"],
+	"enabledManagers": [
+		"github-actions",
+		"devcontainer",
+		"npm",
+		"nodenv",
+		"custom.regex"
+	],
 	"semanticCommits": "enabled",
 	"semanticCommitType": "build",
 	"minimumReleaseAge": "7 days",
 	"minimumReleaseAgeBehaviour": "timestamp-optional",
-	"pinDigests": true,
+	"prHourlyLimit": 0,
 	"packageRules": [
 		{
-			"description": "Dependabot is the primary dependency updater.",
-			"matchPackageNames": ["*"],
+			"description": "Leave action and workflow references, dev container features and direct npm dependencies to Dependabot.",
+			"matchManagers": ["github-actions", "devcontainer", "npm"],
 			"enabled": false
 		},
 		{
-			"description": "Update docker:// action references unsupported by Dependabot.",
 			"matchDatasources": ["docker"],
-			"matchDepTypes": ["docker"],
+			"matchDepTypes": ["docker", "container", "service", "image"],
+			"pinDigests": true,
 			"enabled": true
+		},
+		{
+			"matchManagers": ["npm"],
+			"matchDepTypes": ["overrides"],
+			"groupName": "npm overrides",
+			"enabled": true
+		}
+	],
+	"customManagers": [
+		{
+			"customType": "regex",
+			"managerFilePatterns": ["/^\\.github/workflows/release-actions\\.yml$/"],
+			"matchStrings": [
+				"ci-dokumentor-version: (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+			],
+			"datasourceTemplate": "github-releases",
+			"depNameTemplate": "hoverkraft-tech/ci-dokumentor",
+			"versioningTemplate": "semver"
 		}
 	]
 }

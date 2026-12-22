@@ -62,6 +62,16 @@ The release-preparation build retains its additional license collection.
 
 ## Automated dependency updates
 
+[Dependabot](../../.github/dependabot.yml) updates GitHub Actions and reusable
+workflow references, direct npm dependencies, the Dockerfile and dev container
+features. [Renovate](../../.github/renovate.json) covers workflow container
+images, the dev container base image, `.node-version`, npm overrides and the
+`ci-dokumentor-version` CLI input.
+
+The [Renovate workflow](../../.github/workflows/__renovate.yml) runs weekly.
+Use **Run workflow** on `main` to check sooner. Review the CI Dokumentor CLI
+version alongside the action pin when the two bots propose separate updates.
+
 Normal CI builds each action and uploads its generated output before checking
 whether the committed distribution is stale. The
 [commit caller](../../.github/workflows/__commit-action-distributions.yml)

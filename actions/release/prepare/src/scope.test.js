@@ -366,14 +366,18 @@ describe("release/prepare - scope", () => {
 		assert.equal(result.shouldRelease, false);
 	});
 
-	it("release notes inherit categories and compare the resolved overridden tag", async (t) => {
+	it("custom change entries preserve inherited categories and the resolved tag", async (t) => {
 		// Act
 		const result = await plan(
 			t,
 			[change(1, "feat: expose API", "images/widget/Dockerfile")],
 			{
-				configOverrides:
-					'{"tag-prefix":"v","tag-template":"v$RESOLVED_VERSION"}',
+				configOverrides: JSON.stringify({
+					"tag-prefix": "v",
+					"tag-template": "v$RESOLVED_VERSION",
+					"sort-by": "date",
+					"change-template": "- $CHANGE_REFERENCE $CHANGE_TITLE",
+				}),
 				previousTag: "v1.2.3",
 				renderNotes: true,
 			},
@@ -382,6 +386,7 @@ describe("release/prepare - scope", () => {
 		// Assert
 		assert.equal(result.tag, "v1.3.0");
 		assert.match(result.body, /### Features/);
+		assert.match(result.body, /^- #1 feat: expose API$/m);
 		assert.match(result.body, /compare\/v1\.2\.3\.\.\.v1\.3\.0/);
 		assert.doesNotMatch(result.body, /\$RESOLVED_TAG/);
 	});

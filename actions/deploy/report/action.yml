@@ -109,7 +109,7 @@ runs:
         update-log-url: ${{ inputs.repository == github.event.repository.name && 'true' || 'false' }}
         github-token: ${{ inputs.github-token }}
 
-    - uses: hoverkraft-tech/ci-github-common/actions/create-or-update-comment@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+    - uses: hoverkraft-tech/ci-github-common/actions/create-or-update-comment@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
       if: ${{ steps.get-deployment-result.outputs.is-issue-comment == 'true' }}
       with:
         title: "## ${{ steps.get-deployment-result.outputs.title }}"

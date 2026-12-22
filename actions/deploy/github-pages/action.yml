@@ -54,7 +54,7 @@ runs:
   steps:
     - id: download-artifact
       if: ${{ inputs.build-artifact-id != '' }}
-      uses: hoverkraft-tech/ci-github-common/actions/download-artifact@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+      uses: hoverkraft-tech/ci-github-common/actions/download-artifact@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
       with:
         artifact-ids: ${{ inputs.build-artifact-id }}
         path: "/"
@@ -108,7 +108,7 @@ runs:
         enablement: true
 
     - name: 📦 Upload website build artifact
-      uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
       with:
         path: ${{ steps.prepare-variables.outputs.build-path }}
         name: ${{ steps.prepare-variables.outputs.artifact-name }}

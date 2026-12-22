@@ -43,7 +43,7 @@ Action to run ping check on given URL.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/check/url-ping@382c41eadb7568dc1c34d82a291cac23b4db286b # 3.1.7
+- uses: hoverkraft-tech/ci-github-publish/actions/check/url-ping@6e5e8ea10078a0d4361e09c00b1490029b255c20 # 4.0.0
   with:
     # The URL to check.
     # This input is required.

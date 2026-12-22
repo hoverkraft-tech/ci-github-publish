@@ -52,7 +52,7 @@ permissions:
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/deploy/github-pages@382c41eadb7568dc1c34d82a291cac23b4db286b # 3.1.7
+- uses: hoverkraft-tech/ci-github-publish/actions/deploy/github-pages@6e5e8ea10078a0d4361e09c00b1490029b255c20 # 4.0.0
   with:
     # The ID of the "build" artifact to download.
     # The artifact must contain the full (absolute) build path.

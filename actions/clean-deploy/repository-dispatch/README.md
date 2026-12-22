@@ -48,7 +48,7 @@ See <https://docs.github.com/en/actions/writing-workflows/choosing-when-your-wor
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/clean-deploy/repository-dispatch@382c41eadb7568dc1c34d82a291cac23b4db286b # 3.1.7
+- uses: hoverkraft-tech/ci-github-publish/actions/clean-deploy/repository-dispatch@6e5e8ea10078a0d4361e09c00b1490029b255c20 # 4.0.0
   with:
     # GitHub Token for dispatch an event to a remote repository.
     # Permissions:

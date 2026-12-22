@@ -44,7 +44,7 @@ The release is published by default after optional changelog summarization and a
 ## Usage
 
 ````yaml
-- uses: hoverkraft-tech/ci-github-publish/actions/release/create@382c41eadb7568dc1c34d82a291cac23b4db286b # 3.1.7
+- uses: hoverkraft-tech/ci-github-publish/actions/release/create@6e5e8ea10078a0d4361e09c00b1490029b255c20 # 4.0.0
   with:
     # Optional partial Release Drafter configuration as a YAML or JSON mapping.
     # Precedence: generated defaults, repository configuration, then these overrides.

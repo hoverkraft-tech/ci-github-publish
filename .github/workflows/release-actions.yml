@@ -259,7 +259,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: hoverkraft-tech/ci-github-common/actions/download-artifact@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+      - uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         with:
           artifact-ids: ${{ needs.generate-documentation.outputs.artifact-id }}
           path: /
@@ -278,7 +278,7 @@ jobs:
 
       # jscpd:ignore-end
 
-      - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+      - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         with:
           github-token: ${{ steps.generate-token.outputs.token || secrets.github-token || github.token }} # zizmor: ignore[secrets-outside-env] reusable workflow token override is intentional
           branch: docs/actions-workflows-documentation-update
@@ -302,7 +302,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: hoverkraft-tech/ci-github-common/actions/download-artifact@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+      - uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         if: needs.generate-documentation.outputs.artifact-id
         with:
           artifact-ids: ${{ needs.generate-documentation.outputs.artifact-id }}

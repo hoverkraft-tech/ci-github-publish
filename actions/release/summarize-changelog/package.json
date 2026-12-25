@@ -20,5 +20,8 @@
 		"@langchain/xai": "1.5.11",
 		"html-to-text": "^10.0.1",
 		"langchain": "1.6.12"
+	},
+	"overrides": {
+		"domutils": "4.1.2"
 	}
 }

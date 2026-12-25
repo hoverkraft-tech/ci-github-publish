@@ -84,6 +84,33 @@ for App setup, immutable author identities and recovery. New packages must reach
 the default branch before the writer can update them; ordinary distribution CI
 validates them in their introducing PR.
 
+### Verify the Jampack selector package
+
+Jampack's selector stack needs the [upstream DOM update](https://github.com/cheeriojs/cheerio-select/pull/1210)
+to use the [patched domutils release](https://github.com/fb55/domutils/releases/tag/v4.1.0).
+A direct Git dependency omits the compiled files when install scripts are disabled.
+The action therefore installs the unmodified upstream npm archive built from
+[commit 1e63995](https://github.com/cheeriojs/cheerio-select/commit/1e639953bb5c909173f3ddf22210a0a18e782361).
+The lockfile records its integrity and the archive includes the upstream license.
+
+To verify the archive, start at the repository root with Node.js 26 and npm 11.
+Run the build in a fresh checkout outside the action package.
+
+```sh
+archive="$PWD/actions/deploy/jampack/vendor/cheerio-select-1e63995.tgz"
+git clone https://github.com/cheeriojs/cheerio-select.git ../cheerio-select
+cd ../cheerio-select
+git checkout --detach 1e639953bb5c909173f3ddf22210a0a18e782361
+npm ci --ignore-scripts
+npm run build
+cmp "$archive" "$(npm pack --ignore-scripts --silent)"
+```
+
+FIXME - Once [cheerio-select publishes the fix](https://github.com/cheeriojs/cheerio-select/issues/1307),
+replace the local archive with the release. Remove the overrides from each action
+as its parents adopt compatible versions. Verify with `npm ls domutils`, `npm audit`
+and `npm test` in each affected directory.
+
 ## CI testing strategy
 
 Keep each action's implementation and tests together. Use a PascalCase file

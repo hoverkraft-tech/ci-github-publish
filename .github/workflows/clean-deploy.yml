@@ -169,7 +169,7 @@ jobs:
           environment: ${{ fromJSON(steps.delete-deployment.outputs.environments)[0] }}
           github-token: ${{ steps.generate-dispatch-token.outputs.token || secrets.github-token || github.token }} # zizmor: ignore[secrets-outside-env] reusable workflow token override is intentional
 
-      - uses: hoverkraft-tech/ci-github-common/actions/create-or-update-comment@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+      - uses: hoverkraft-tech/ci-github-common/actions/create-or-update-comment@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         if: ${{ steps.delete-deployment.outputs.environments && steps.delete-deployment.outputs.environments != '[]' }}
         with:
           title: "Deployment(s) have been deleted :wastebasket:."

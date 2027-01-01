@@ -54,7 +54,7 @@ runs:
   steps:
     - id: download-artifact
       if: ${{ inputs.build-artifact-id != '' }}
-      uses: hoverkraft-tech/ci-github-common/actions/download-artifact@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+      uses: hoverkraft-tech/ci-github-common/actions/download-artifact@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
       with:
         artifact-ids: ${{ inputs.build-artifact-id }}
         path: "/"
